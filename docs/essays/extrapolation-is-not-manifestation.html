@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>document.documentElement.classList.add("js")</script>
+<script>try{if(localStorage.getItem("vs-theme")==="paper")document.documentElement.setAttribute("data-theme","paper")}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why tests are so poor at analyzing the uniquely exceptional and why that must change</title>
+<meta name="description" content="A Wechsler norming sample should contain about 3 people at 145 or above, and the CORE&#x27;s report does not say how many its sample holds. Here is what that means for scores at the top, and why the measuring stick is currently too short.">
+<meta name="theme-color" content="#0A1628">
+<link rel="canonical" href="https://visionarysystems.io/essays/extrapolation-is-not-manifestation.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Visionary Systems">
+<meta property="og:title" content="Why tests are so poor at analyzing the uniquely exceptional and why that must change">
+<meta property="og:description" content="A Wechsler norming sample should contain about 3 people at 145 or above, and the CORE&#x27;s report does not say how many its sample holds. Here is what that means for scores at the top, and why the measuring stick is currently too short.">
+<meta property="og:url" content="https://visionarysystems.io/essays/extrapolation-is-not-manifestation.html">
+<meta property="og:image" content="https://visionarysystems.io/assets/og/extrapolation-is-not-manifestation.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why tests are so poor at analyzing the uniquely exceptional and why that must change">
+<meta name="twitter:description" content="A Wechsler norming sample should contain about 3 people at 145 or above, and the CORE&#x27;s report does not say how many its sample holds. Here is what that means for scores at the top, and why the measuring stick is currently too short.">
+<meta name="twitter:image" content="https://visionarysystems.io/assets/og/extrapolation-is-not-manifestation.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/spectral-latin-400-normal.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/spectral-latin-500-normal.woff2">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+<a class="lockup" href="../index.html" aria-label="Visionary Systems home"><svg class="mark" viewBox="0 0 200 200" fill="none" aria-hidden="true" focusable="false">
+<defs>
+<mask id="rm-h"><rect width="200" height="200" fill="#fff"/><path d="M 67.3 129.44 A 44 44 0 0 0 132.7 129.44" stroke="#000" stroke-width="15" fill="none"/></mask>
+<mask id="gm-h"><rect width="200" height="200" fill="#fff"/><ellipse cx="100" cy="100" rx="19" ry="79" stroke="#000" stroke-width="14" fill="none"/><path d="M 67.3 129.44 A 44 44 0 0 0 132.7 129.44" stroke="#fff" stroke-width="15" fill="none"/></mask>
+</defs>
+<ellipse cx="100" cy="100" rx="19" ry="79" stroke="var(--star)" stroke-width="6.5" fill="none" mask="url(#rm-h)"/>
+<circle cx="100" cy="100" r="44" stroke="var(--mark-gold, var(--gold))" stroke-width="10" fill="none" mask="url(#gm-h)"/>
+</svg><span class="wordmark">Visionary <span>Systems</span></span></a>
+<nav class="site-nav" aria-label="Site"><a href="../scan.html">The Scan</a><a href="../visionary.html" aria-current="page">The Visionary</a><a href="../about.html">About</a></nav>
+</div></header>
+<main>
+<div class="progress" aria-hidden="true"><span></span></div>
+<article>
+<header class="essay-head"><div class="wrap">
+<div class="topline"><p class="eyebrow">The Calibration Series, 5 of 10</p>
+<button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch between the navy and paper themes">Read on paper</button></div>
+<h1>Why tests are so poor at analyzing the uniquely exceptional and why that must change</h1>
+<p class="meta">November 30, 2026. Originally posted to <a href="https://www.reddit.com/r/cognitiveTesting/comments/1y9jj9u/why_tests_are_so_poor_at_analyzing_the_uniquely/" rel="noopener">r/cognitiveTesting</a>, where the discussion took place.</p>
+</div></header>
+<div class="essay-body">
+<div class="wrap section">
+<div class="rail"><p class="rail-label">In this series</p><ol class="series-nav"><li><a href="../essays/defensible-high-range-test.html">What would it actually take to build a defensible high-range test in 2026?</a></li><li><a href="../essays/vocabulary-and-g.html">Vocabulary is one of the best measures of g we have, and that is exactly the problem</a></li><li><a href="../essays/calibration-remarks.html">47 started, 8 finished, 6 reached The Zenith: ongoing remarks from calibrating a high-range test</a></li><li><a href="../essays/speed-is-not-ability.html">Timing pressure conflates speed with ability, so let&#x27;s get rid of it</a></li><li><a href="../essays/extrapolation-is-not-manifestation.html" aria-current="page">Why tests are so poor at analyzing the uniquely exceptional and why that must change</a></li></ol></div>
+<div class="content"><div class="prose">
+<p>Previous discussions I've entered in this forum place tremendous confidence in various instruments at the right tail, ranging from the CORE to the Wechsler series. However, if we look at the bases of these instruments, we see a paucity of observations at these levels. Take the Wechsler first, where the WAIS-IV was normed on 2,200 people and the WAIS-5 on 2,020, with each sample spread across 13 age groups. A score of 145 or higher occurs in roughly 1 of every 740 people. A representative sample of that size should thus contain about 3 people at that level. There is roughly a 4 in 10 chance that it contains nobody at 150 or above, yet the scale runs to 160. As such, the scores at these levels are not properly observed. The WAIS-IV's norms, for instance, came from inferential norming, where the publisher fits curves to the mean, spread, and skew of each subtest across age and then reads the tail off of the fitted distribution. To be clear, I don't think that reflects poorly on the publisher. It is a sensible way to norm the middle of the curve, and Zhu and Chen (2011) found that it produces decent norms with as few as 50 people per age group. It simply means that the top of the scale comes from the fitted curve, rather than from people.</p>
+<p>The CORE is the more interesting case, and I think it deserves credit on this front. Per its preliminary validity report (December 2025), its sample is 4,723 people who completed all or part of the battery, most of whom likely found it through this very forum. The FSIQs in that sample average about 123 with an SD of about 12. For the right tail, that is a strength. If those scores are roughly normal, about 4% of them sit at or above 145, which is around 30 times the rate of the general population. What is conspicuously absent from the report, though, is the actual count. It does not state how many of the 4,723 completed enough of the battery to receive an FSIQ, let alone how many scored 145 or higher. By that math, it could be around 200 people at most. The only individual full-scale scores shown are in the comparisons against the AGCT and the old GRE, which 215 and 94 of those takers also completed. The agreement there is strong (mean differences under 3 points). However, by my count of the two scatterplots, only about a dozen people in each sit at or above 145, and nobody is above 155. There is also no general population sample underneath any of it, which the report itself acknowledges. The rarity attached to a CORE 150 is therefore still inferred, rather than something that anyone has directly observed.</p>
+<p>This is most damaging for the timed, rote tasks in these batteries. Two of the seven subtests behind the WAIS-5 FSIQ are Coding (a clerical speed task) and Digit Sequencing (a span task). Coding carries the lowest g loading of the seven at about .57, versus .76 for Figure Weights (Canivez et al., 2026). The CORE's own table shows the same thing, as its two working memory and two processing speed subtests have the four lowest g loadings (.53 to .59). In the Wechsler's case, those loadings were established in the middle of the curve, where the observations are, so they cannot tell us whether copying symbols faster separates a 150 from a 140. The evidence that we do have is not encouraging. Blum and Holling (2017) meta-analyzed 408 studies and found that the correlations among cognitive tests and their g loadings decline as ability rises (Spearman's law of diminishing returns). Interestingly, the CORE report shows this in its own data. In a sample averaging 123, the verbal factor loaded on g at just .52, and the authors had to borrow figures from other batteries to estimate what it would be in a normal population (about .84). With that said, the fluid and visuospatial factors held up in that same sample (.97 and .93), and the authors note that it remains a subject of inquiry why only the verbal index was affected. My read is that verbal tasks built on knowledge and vocabulary remain reliable at the top but become a far weaker indicator of g. At that level, what a person knows largely reflects what they chose to read. The VPS requires no outside knowledge for this reason, and it scores precision with concepts instead of breadth of vocabulary. Given all of this, a single composite number becomes less informative the further out we go, which is exactly where the shape of the profile matters most. After all, extrapolation is not manifestation.</p>
+<p>As I've discussed with others here, we see that intelligence is a gift that keeps giving. For example, in the famed Study of Mathematically Precocious Youth (SMPY), we see that ability keeps paying inside the top 1%. Robertson, Smeets, Lubinski, and Benbow (2010) took 2,385 people who had scored in the top 1% on the SAT-M by age 13, split them into quartiles, and checked in on them 25+ years later. The top quartile of that top 1% had earned doctorates at more than twice the rate of the bottom quartile (33% versus 15%). The gaps only widen from there, with odds ratios of 6.1 for a patent, 7.7 for STEM tenure at a top-50 university, and 18.2 for a STEM doctorate. The pattern continues even further out. Of the 320 people identified at the 1-in-10,000 level before age 13, 44% held doctorates by age 38, compared to roughly 2% of the general population (Kell, Lubinski, and Benbow, 2013). Of note, SMPY was only able to see any of this because it gave the SAT to 13-year-olds. That left ample headroom to separate kids who would have all hit the ceiling of a grade-level exam. Here, we see that more rigorously distinguishing the highly gifted provides incremental explanatory power in forecasting achievement.</p>
+<p>There are grander implications to these findings than just predicting life outcomes. As technology continues to evolve, proliferating genetic engineering and brain-cloud interfacing, human brainpower will likely flourish. This is expected to increase the need for benchmarking the tip of humanity's spear, particularly as we begin to explore the cosmos. Embryo screening for traits like IQ is already being sold (Herasight is one example), and more companies like it will follow. Regardless of what one makes of the accuracy of those predictions today, any of these technologies will need a measuring stick to show that it worked, and the stick is currently too short.</p>
+<p>If I may be forward, as one last note in this piece: this is why I need your help. I should note that the VPS is in a far worse position than either of these instruments today. Only 8 people have completed the Beta (and one of them is me), which is nowhere near enough to norm anything. I need the profoundly gifted to assist me in discovering what the VPS can do, which will require dozens (and ideally hundreds) of these rarefied observations (if not more). The Beta is on my profile if anyone is interested. It is untimed and, for those who make it to The Zenith, is expected to take 2 to 3 hours. I personally thought it was a fun challenge when I re-tested the items ~3 months after creating them, so I hope that others find the same utility.</p>
+<p>As always, I welcome questions and feedback. Thanks for reading!</p>
+</div></div>
+</div>
+</div>
+<footer class="essay-foot">
+<div class="wrap section">
+<div class="rail"></div>
+<div class="content"><div class="prose">
+<p>Part of <a href="../visionary.html">The Visionary</a>. The instrument discussed here is the <a href="../scan.html">Visionary Psychometric Scan</a>, in beta calibration.</p>
+</div></div>
+</div>
+</footer>
+</article>
+</main>
+<footer class="site-footer"><svg class="horizon" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<defs><linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CE1FF" stop-opacity="0.11"/><stop offset="1" stop-color="#5CE1FF" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 80 L0 58 Q 500 -34 1000 58 L1000 80 Z" fill="url(#hz)"/>
+<path d="M0 58 Q 500 -34 1000 58" fill="none" stroke="#5CE1FF" stroke-opacity="0.38" stroke-width="1" vector-effect="non-scaling-stroke"/>
+</svg><div class="wrap">
+<div>
+<a class="lockup" href="../index.html" aria-label="Visionary Systems home"><svg class="mark" viewBox="0 0 200 200" fill="none" aria-hidden="true" focusable="false">
+<defs>
+<mask id="rm-f"><rect width="200" height="200" fill="#fff"/><path d="M 67.3 129.44 A 44 44 0 0 0 132.7 129.44" stroke="#000" stroke-width="15" fill="none"/></mask>
+<mask id="gm-f"><rect width="200" height="200" fill="#fff"/><ellipse cx="100" cy="100" rx="19" ry="79" stroke="#000" stroke-width="14" fill="none"/><path d="M 67.3 129.44 A 44 44 0 0 0 132.7 129.44" stroke="#fff" stroke-width="15" fill="none"/></mask>
+</defs>
+<ellipse cx="100" cy="100" rx="19" ry="79" stroke="var(--star)" stroke-width="6.5" fill="none" mask="url(#rm-f)"/>
+<circle cx="100" cy="100" r="44" stroke="var(--mark-gold, var(--gold))" stroke-width="10" fill="none" mask="url(#gm-f)"/>
+</svg><span class="wordmark">Visionary <span>Systems</span></span></a>
+<div class="colophon">
+<p>Provisional. Norms in calibration.</p>
+<p>Visionary Systems LLC, Greenville, South Carolina. &copy; 2026.</p>
+<p>Written and run by <a href="../about.html">one person</a>, with an AI assistant for drafting. The arguments, the verification, and the instrument are his.</p>
+</div>
+</div>
+<nav aria-label="Footer">
+<a href="../scan.html">The Visionary Psychometric Scan</a>
+<a href="../visionary.html">The Visionary</a>
+<a href="../about.html">About and contact</a>
+<a href="https://www.reddit.com/user/VisionarySystems/" rel="noopener">u/VisionarySystems on Reddit</a>
+</nav>
+</div></footer>
+<script>
+(function () {
+  // Subscribe form: until the list is connected, explain instead of posting nowhere.
+  var form = document.getElementById("subscribe-form");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      if (form.getAttribute("action").indexOf("YOUR-BUTTONDOWN-USERNAME") !== -1) {
+        e.preventDefault();
+        var n = document.getElementById("subscribe-notice");
+        if (n) { n.hidden = false; n.focus && n.focus(); }
+      }
+    });
+  }
+  // Copy buttons for the contact address.
+  var buttons = document.querySelectorAll("[data-copy]");
+  Array.prototype.forEach.call(buttons, function (b) {
+    b.addEventListener("click", function () {
+      var text = b.getAttribute("data-copy");
+      var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1800); };
+      var fallback = function () {
+        var el = document.getElementById(b.getAttribute("data-target"));
+        if (!el) return;
+        var r = document.createRange(); r.selectNodeContents(el);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        b.textContent = "Selected";
+        setTimeout(function () { b.textContent = "Copy"; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+    });
+  });
+  // Deep field behind the hero, laid out from a fixed seed so it is the same sky every visit.
+  // A few stars twinkle; the loop runs only while the hero is on screen and motion is allowed.
+  var c = document.getElementById("field");
+  if (c && c.getContext) {
+    var ctx = c.getContext("2d"), stars = [], W = 0, H = 0, pts = [], pivot = { x: 0, y: 0 };
+    var motion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    var OMEGA = 0.0092; // radians per second: one turn of the sky in about eleven minutes
+    function seeded(s) { return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+    function layout() {
+      var r = c.getBoundingClientRect();
+      if (!r.width || !r.height) return false;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = r.width; H = r.height;
+      c.width = Math.floor(W * dpr); c.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // The sky turns around the mark, so the stars are laid out in a disc around it that covers the canvas at every angle.
+      var m = document.querySelector(".hero-mark .mark"), mr = m && m.getBoundingClientRect();
+      pivot = mr ? { x: mr.left + mr.width / 2 - r.left, y: mr.top + mr.height / 2 - r.top } : { x: W * 0.72, y: H * 0.5 };
+      var far = 0, cs = [[0, 0], [W, 0], [0, H], [W, H]];
+      for (var q = 0; q < 4; q++) far = Math.max(far, Math.hypot(cs[q][0] - pivot.x, cs[q][1] - pivot.y));
+      var rnd = seeded(1618), n = Math.round(Math.PI * far * far / 7000);
+      stars = [];
+      for (var i = 0; i < n; i++) {
+        var roll = rnd(), rad = far * Math.sqrt(rnd()), th = rnd() * 6.283, s = 0.5 + rnd() * 1.2, a = 0.10 + rnd() * 0.40;
+        var col = roll > 0.95 ? "255,184,48" : roll > 0.85 ? "92,225,255" : "238,242,255";
+        if (roll > 0.85) a = 0.75;
+        stars.push({ x: rad * Math.cos(th), y: rad * Math.sin(th), s: s, c: col, a: a, tw: rnd() < 0.4, ph: rnd() * 6.283, rate: 0.8 + rnd() * 1.8 });
+      }
+      pts = [[0.06, 0.28], [0.11, 0.42], [0.16, 0.36], [0.2, 0.55], [0.17, 0.72]].map(function (p) { return [p[0] * W - pivot.x, p[1] * H - pivot.y]; });
+      return true;
+    }
+    function draw(t) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(pivot.x, pivot.y);
+      ctx.rotate(motion ? (t / 1000) * OMEGA : 0);
+      for (var i = 0; i < stars.length; i++) {
+        var st = stars[i], a = st.a, sz = st.s;
+        if (st.tw && t) { var w = Math.sin(t / 1000 * st.rate + st.ph); a = st.a * (0.5 + 0.5 * w); sz = st.s * (0.9 + 0.2 * w); }
+        ctx.beginPath(); ctx.arc(st.x, st.y, sz, 0, 6.283);
+        ctx.fillStyle = "rgba(" + st.c + "," + a.toFixed(3) + ")"; ctx.fill();
+      }
+      ctx.strokeStyle = "rgba(92,225,255,0.26)"; ctx.lineWidth = 0.7; ctx.beginPath();
+      for (var j = 0; j < pts.length; j++) { if (j === 0) ctx.moveTo(pts[j][0], pts[j][1]); else ctx.lineTo(pts[j][0], pts[j][1]); }
+      ctx.stroke();
+      for (var k = 0; k < pts.length; k++) { ctx.beginPath(); ctx.arc(pts[k][0], pts[k][1], k === 2 ? 1.8 : 1.3, 0, 6.283); ctx.fillStyle = k === 2 ? "rgba(255,184,48,0.75)" : k === 4 ? "rgba(92,225,255,0.7)" : "rgba(238,242,255,0.6)"; ctx.fill(); }
+      ctx.restore();
+    }
+    var visible = true, running = false, last = 0;
+    function loop(t) {
+      if (!running) return;
+      if (t - last > 33) { last = t; draw(t); }
+      requestAnimationFrame(loop);
+    }
+    function start() { if (motion && visible && !document.hidden && !running) { running = true; requestAnimationFrame(loop); } }
+    function stop() { running = false; }
+    if (layout()) draw(0);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }).observe(c);
+    }
+    document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+    start();
+    var tm; window.addEventListener("resize", function () { clearTimeout(tm); tm = setTimeout(function () { if (layout()) draw(0); }, 150); });
+  }
+  // Sections rise into place as they enter the view.
+  var reveals = document.querySelectorAll(".section, .essay-head .wrap, .notfound .wrap");
+  if ("IntersectionObserver" in window && reveals.length) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    Array.prototype.forEach.call(reveals, function (el) { el.classList.add("reveal"); io.observe(el); });
+  }
+  // Reading progress on essay pages.
+  var bar = document.querySelector(".progress span");
+  if (bar) {
+    var ticking = false;
+    function measure() {
+      var d = document.documentElement, max = d.scrollHeight - d.clientHeight;
+      bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, d.scrollTop / max) : 0).toFixed(4) + ")";
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(measure); } }, { passive: true });
+    measure();
+  }
+  // Paper or navy on essay pages, remembered in this browser only.
+  var toggles = document.querySelectorAll("[data-theme-toggle]");
+  function label(b) { b.textContent = document.documentElement.getAttribute("data-theme") === "paper" ? "Read on navy" : "Read on paper"; }
+  Array.prototype.forEach.call(toggles, function (b) {
+    label(b);
+    b.addEventListener("click", function () {
+      var paper = document.documentElement.getAttribute("data-theme") === "paper";
+      if (paper) document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", "paper");
+      try { localStorage.setItem("vs-theme", paper ? "navy" : "paper"); } catch (e) {}
+      Array.prototype.forEach.call(toggles, label);
+    });
+  });
+})();
+</script>
+</body>
+</html>
