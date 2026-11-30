@@ -15,7 +15,10 @@ FONTS = fonts("")
 BETA_URL = "https://research.sc/participant/login/dynamic/3AC727A6-CAA0-4049-9772-535E51EFFEBC"
 REDDIT_PROFILE = "https://www.reddit.com/user/VisionarySystems/"
 EMAIL = "morgan@visionarysystems.io"
-SERIES_TOTAL = 10  # planned length of The Calibration Series; the published count comes from content/essays/
+
+def series_no(i):
+    """Label for a Calibration Series piece. The series counts up with no stated total and ends at launch."""
+    return f"No. {i}"
 
 def mark_body(suffix):
     """The mark's masks and strokes, for use inside any SVG (the weave is identical to the kit's mark)."""
@@ -343,7 +346,7 @@ def subscribe_block():
 def essay_list(prefix):
     items = ""
     for i, e in enumerate(ESSAYS, start=1):
-        items += f'''<li><span class="num">{i} of {SERIES_TOTAL}</span>
+        items += f'''<li><span class="num">{series_no(i)}</span>
 <a class="title" href="{prefix}essays/{e["slug"]}.html">{html.escape(e["title"])}</a>
 <div class="meta">{e["date"]}</div>
 <p class="summary">{e["summary"]}</p></li>'''
@@ -528,7 +531,7 @@ def visionary_page(prefix=""):
 <p>Visionaries are those who care to look through the instrument, to see beyond.</p>
 </div>''')}
 
-{section(rail("The Calibration Series", f"{len(ESSAYS)} of {SERIES_TOTAL} published"), essay_list(prefix))}
+{section(rail("The Calibration Series", f"{len(ESSAYS)} published"), essay_list(prefix))}
 
 {section(rail("The Scrolls", "A companion canon"), '''<div class="prose">
 <p>Each quarter, The Visionary reads one text alongside its readers and writes toward it. That companion canon is called The Scrolls, and its first entry is named with the first issue.</p>
@@ -590,7 +593,7 @@ def essay_page(e, index):
     body = f'''<div class="progress" aria-hidden="true"><span></span></div>
 <article>
 <header class="essay-head"><div class="wrap">
-<div class="topline"><p class="eyebrow">The Calibration Series, {index} of {SERIES_TOTAL}</p>
+<div class="topline"><p class="eyebrow">The Calibration Series, {series_no(index)}</p>
 <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch between the navy and paper themes">Read on paper</button></div>
 <h1>{html.escape(e["title"])}</h1>
 <p class="meta">{e["date"]}. Originally posted to <a href="{e["link"]}" rel="noopener">r/cognitiveTesting</a>, where the discussion took place.</p>

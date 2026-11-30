@@ -89,7 +89,7 @@ body {{ width: 1200px; height: 630px; }}
 <div class="frame">
 <div class="rule"></div>
 {lockup(44, 20, "og")}
-<div class="caps" style="font-size:24px;margin-top:64px">The Calibration Series, {index} of {build.SERIES_TOTAL}</div>
+<div class="caps" style="font-size:24px;margin-top:64px">The Calibration Series, {build.series_no(index)}</div>
 <div class="title" id="title" style="font-size:66px">{title}</div>
 <div class="meta"><span>{e["date"]}</span><span>visionarysystems.io</span></div>
 </div></body></html>"""
