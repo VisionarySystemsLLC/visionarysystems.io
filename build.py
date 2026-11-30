@@ -493,7 +493,7 @@ def scan_page(prefix=""):
 </div>''')}
 
 {section(rail("Taking the Beta", "Open through the winter"), f'''<div class="prose">
-<p>The Beta is open through the winter. It is hard from the first items, most people will not clear The Gate, and it takes 45 to 90 minutes on a computer. A quiet hour, a sheet of paper, and a willingness to be stumped are the whole kit.</p>
+<p>The Beta is open through the winter. It is hard from the first items, most people will not clear The Gate, and it takes 45 to 90 minutes on a computer. Those who reach The Zenith should expect two to three hours. A quiet room, a sheet of paper, and a willingness to be stumped are the whole kit.</p>
 <ul class="rules">
 <li>You must be 18 or older.</li>
 <li>Work alone, without search engines, AI tools, or calculators.</li>
