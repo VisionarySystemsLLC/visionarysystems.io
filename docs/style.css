@@ -511,6 +511,11 @@ em { font-style: italic; }
 .essays .summary { margin-top: 0.6rem; max-width: 36rem; }
 @media (min-width: 900px) {
   .essays { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd count would leave the last entry alone beside an empty half row, so it takes the whole row:
+     number, title and date in the left column, summary in the right, on the same two columns as the rest. */
+  .essays li:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto 1fr; column-gap: 2.5rem; }
+  .essays li:last-child:nth-child(odd) > * { grid-column: 1; }
+  .essays li:last-child:nth-child(odd) > .summary { grid-column: 2; grid-row: 2 / span 3; margin-top: 0.65rem; }
 }
 
 /* First-issue note */
