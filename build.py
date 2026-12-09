@@ -14,6 +14,7 @@ FONTS = fonts("")
 
 BETA_URL = "https://research.sc/participant/login/dynamic/3AC727A6-CAA0-4049-9772-535E51EFFEBC"
 REDDIT_PROFILE = "https://www.reddit.com/user/VisionarySystems/"
+SUBREDDIT = "https://www.reddit.com/r/TheVisionary/"
 EMAIL = "morgan@visionarysystems.io"
 
 def series_no(i):
@@ -142,6 +143,7 @@ def footer(prefix):
 <a href="{prefix}scan.html">The Visionary Psychometric Scan</a>
 <a href="{prefix}visionary.html">The Visionary</a>
 <a href="{prefix}about.html">About and contact</a>
+<a href="{SUBREDDIT}" rel="noopener">r/TheVisionary on Reddit</a>
 <a href="{REDDIT_PROFILE}" rel="noopener">u/VisionarySystems on Reddit</a>
 </nav>
 </div></footer>'''
@@ -338,7 +340,7 @@ def page_head(eyebrow, h1, lede="", aside=""):
 
 def subscribe_block():
     return f'''<div class="subscribe">
-<p>The Visionary is coming in 2027. The simplest way to hear about the first issue is to follow <a href="{REDDIT_PROFILE}" rel="noopener">u/VisionarySystems</a>, where every piece is announced. If you would rather get one email when it goes out, send a note to the address below and you will be added by hand.</p>
+<p>The Visionary is coming in 2027. The simplest way to hear about the first issue is to join <a href="{SUBREDDIT}" rel="noopener">r/TheVisionary</a>, where every piece is posted, or to follow <a href="{REDDIT_PROFILE}" rel="noopener">u/VisionarySystems</a> on Reddit. If you would rather get one email when it goes out, send a note to the address below and you will be added by hand.</p>
 <div class="contact"><code id="issue-email">{EMAIL}</code><button type="button" data-copy="{EMAIL}" data-target="issue-email">Copy</button></div>
 <p class="note">Your address is used for that one note and nothing else.</p>
 </div>'''
