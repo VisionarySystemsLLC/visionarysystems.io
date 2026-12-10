@@ -5,9 +5,10 @@
 
 Needs Playwright with Chromium. Each image is an HTML page screenshotted at its exact size, so the type is
 the self-hosted Spectral and the mark is the same SVG the site uses. Run it again whenever an essay is added;
-then run build.py so docs/ picks up the new files.
+then run build.py so docs/ picks up the new files. The Reddit assets are the profile banner and avatar for
+u/VisionarySystems and the banner for r/TheVisionary.
 """
-import asyncio, html, os, random, subprocess, sys, time
+import asyncio, html, math, os, random, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -19,8 +20,10 @@ BRAND_DIR = os.path.join(ROOT, "brand")
 
 NAVY, NAVY_0, NAVY_2 = "#0A1628", "#0A1020", "#132340"
 GOLD, GOLD_HOT, ION, STAR, SLATE = "#FFB830", "#FFCB5C", "#5CE1FF", "#EEF2FF", "#8B9AAD"
+ION_HOT, ORANGE = "#A6F0FF", "#FF8A3D"   # bright stars and the dawn, used by the subreddit banner only
 
 CSS = f"""
+@font-face {{ font-family: "Spectral"; font-weight: 300; src: url("src/assets/fonts/spectral-latin-300-normal.woff2") format("woff2"); }}
 @font-face {{ font-family: "Spectral"; font-weight: 400; src: url("src/assets/fonts/spectral-latin-400-normal.woff2") format("woff2"); }}
 @font-face {{ font-family: "Spectral"; font-weight: 500; src: url("src/assets/fonts/spectral-latin-500-normal.woff2") format("woff2"); }}
 @font-face {{ font-family: "Spectral"; font-weight: 600; src: url("src/assets/fonts/spectral-latin-600-normal.woff2") format("woff2"); }}
@@ -140,6 +143,174 @@ body {{ width: 512px; height: 512px; background: {NAVY_0}; }}
 </body></html>"""
 
 
+# ---- The subreddit banner (r/TheVisionary) -----------------------------------------------------------------------
+# Design units are Reddit's 1x banner: 1072 x 128 on desktop and 1080 x 128 in the apps. It is drawn at SUB_SCALE
+# css px per unit, so the files are exactly twice Reddit's stated minimums.
+SUB_SCALE = 2
+
+
+def _n(v):
+    """A short number for markup."""
+    s = f"{v:.2f}".rstrip("0").rstrip(".")
+    return s if s != "-0" else "0"
+
+
+def _glow(uid, color, peak, n=10):
+    """A radial gradient that falls off smoothly to nothing, so a glow has no visible edge."""
+    stops = "".join(f'<stop offset="{i / n:.3f}" stop-color="{color}" stop-opacity="{peak * math.cos(math.pi * i / (2 * n)) ** 2:.4f}"/>'
+                    for i in range(n + 1))
+    return f'<radialGradient id="{uid}">{stops}</radialGradient>'
+
+
+def _mix(c0, c1, t):
+    a, b = (tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (c0, c1))
+    return "#" + "".join(f"{round(a[i] + (b[i] - a[i]) * t):02X}" for i in range(3))
+
+
+def _starfield(w, seed, n, prob, keep_clear, y_max):
+    """Seeded stars above y_max. `prob(x, y)` thins them by place; nothing lands inside a `keep_clear` box."""
+    rnd = random.Random(seed)
+    out = []
+    for _ in range(n):
+        x, y, r = rnd.random() * w, rnd.random() * y_max, 0.3 + rnd.random() ** 2 * 0.85
+        roll, keep, a = rnd.random(), rnd.random(), 0.2 + rnd.random() * 0.55
+        if keep > prob(x, y) or any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in keep_clear):
+            continue
+        c = STAR
+        if roll > 0.93:
+            c, a = GOLD_HOT, 0.9
+        elif roll > 0.72:
+            c, a = ION, min(0.95, a + 0.2)
+        out.append(f'<circle cx="{_n(x)}" cy="{_n(y)}" r="{_n(r)}" fill="{c}" fill-opacity="{_n(a)}"/>')
+    return "".join(out)
+
+
+def _glint(x, y, size, color, halo_id):
+    """A bright star: soft halo, core, and a four-point flare."""
+    return (f'<circle cx="{_n(x)}" cy="{_n(y)}" r="{_n(size * 2.6)}" fill="url(#{halo_id})"/>'
+            f'<path d="M {_n(x - size * 2.4)} {_n(y)} H {_n(x + size * 2.4)} M {_n(x)} {_n(y - size * 2.4)} V {_n(y + size * 2.4)}" '
+            f'stroke="{color}" stroke-opacity="0.55" stroke-width="0.35" stroke-linecap="round"/>'
+            f'<circle cx="{_n(x)}" cy="{_n(y)}" r="{_n(size * 0.55)}" fill="{STAR}"/>')
+
+
+def subreddit_banner_markup(mobile=False):
+    """The r/TheVisionary banner, "Past the Scale": an instrument scale along the horizon that stops at a gold tick, the
+    observer standing past the end of it at dawn, and the mark in the sky on the telescope's line of sight.
+
+    Returns the size in design units and the markup, which carries its own inline styles and one SVG with literal
+    colors, so the same markup can be shown outside this page. The mobile version drops the tagline and thins the
+    ticks, since both vanish at phone size. The lower-left corner stays quiet because the community avatar overlaps it."""
+    S = SUB_SCALE
+    W, H = (1080, 128) if mobile else (1072, 128)
+    uid = "sm" if mobile else "sd"
+    base = 108.0                        # the horizon: the scale's spine
+    x_end = 880 if mobile else 876      # where the scale stops
+    step = (x_end - 130) / 75           # one tick
+    k = 0.42                            # the observer's size against the kit's drawing
+    fx0, fy0 = x_end + 15 - 92 * k, base - 212 * k
+    tube = (fx0 + 272 * k, fy0 + 77 * k)                      # the telescope's upper end
+    mk = (tube[0] + 0.7028 * 23, tube[1] - 0.7114 * 23)      # the mark, on the line of sight
+    halo_r = min(mk[1] - 3, 33)                              # the whole halo stays inside the frame
+
+    fs = 72 if mobile else 66           # Spectral Light, as on the site's page titles
+    name_base = 69.0                    # the nameplate's baseline
+    name_top = name_base - 0.80 * fs    # Spectral's ascent is 1.06 em and its descent 0.46, so the baseline sits 0.80 em down a 1 em line
+    name_w = 6.08 * fs
+    keep_clear = [(W / 2 - name_w / 2 - 10, name_base - 0.75 * fs - 12, W / 2 + name_w / 2 + 10, name_base + 0.24 * fs + 3),
+                  (fx0 + 32, fy0 + 26, fx0 + 122, base), (mk[0] - 13, mk[1] - 18, mk[0] + 13, mk[1] + 18)]
+    if not mobile:
+        keep_clear.append((140, 26, W / 2 - name_w / 2 - 10, 86))    # the tagline, and the gap between it and the nameplate
+
+    # Light: a night sky over a darker ground, ion along the measured scale and high in the sky, and a warm dawn
+    # where the scale ends. The dawn hugs the horizon so that orange and ion do not mix into grey.
+    defs = (f'<linearGradient id="sky-{uid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{H}">'
+            f'<stop offset="0" stop-color="#070D1B"/><stop offset="{base / H * 0.62:.3f}" stop-color="{NAVY}"/><stop offset="{base / H:.4f}" stop-color="#0E1F3A"/>'
+            f'<stop offset="{base / H + 0.001:.4f}" stop-color="#080F1E"/><stop offset="1" stop-color="#060B17"/></linearGradient>'
+            + _glow(f"ion-{uid}", ION, 0.21) + _glow(f"ionlow-{uid}", ION, 0.19) + _glow(f"dawn-{uid}", ORANGE, 0.72) + _glow(f"core-{uid}", GOLD_HOT, 0.78)
+            + _glow(f"halo-{uid}", GOLD, 0.36) + _glow(f"gl-{uid}", ION_HOT, 0.5) + _glow(f"gw-{uid}", GOLD_HOT, 0.5)
+            + f'<clipPath id="up-{uid}"><rect x="0" y="0" width="{W}" height="{_n(base)}"/></clipPath>'
+            f'<clipPath id="dn-{uid}"><rect x="0" y="{_n(base)}" width="{W}" height="{_n(H - base)}"/></clipPath>'
+            f'<linearGradient id="sp-{uid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{x_end}" y2="0">'
+            f'<stop offset="0" stop-color="{ION}" stop-opacity="0"/><stop offset="0.2" stop-color="{ION}" stop-opacity="0.75"/>'
+            f'<stop offset="0.86" stop-color="{ION}" stop-opacity="0.95"/><stop offset="1" stop-color="{GOLD_HOT}" stop-opacity="1"/></linearGradient>'
+            f'<linearGradient id="streak-{uid}" gradientUnits="userSpaceOnUse" x1="{_n(x_end - 150)}" y1="0" x2="{_n(x_end + 150)}" y2="0">'
+            f'<stop offset="0" stop-color="{GOLD_HOT}" stop-opacity="0"/><stop offset="0.5" stop-color="{GOLD_HOT}" stop-opacity="0.9"/><stop offset="1" stop-color="{GOLD_HOT}" stop-opacity="0"/></linearGradient>'
+            f'<filter id="blur-{uid}" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="1.6"/></filter>')
+    light = (f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#sky-{uid})"/>'
+             f'<g clip-path="url(#up-{uid})">'
+             f'<ellipse cx="{_n(x_end * 0.47)}" cy="{_n(base)}" rx="{_n(x_end * 0.56)}" ry="27" fill="url(#ionlow-{uid})"/>'
+             f'<ellipse cx="{_n(x_end + 58)}" cy="{_n(base - 46)}" rx="400" ry="92" fill="url(#ion-{uid})"/>'
+             f'<ellipse cx="{_n(x_end)}" cy="{_n(base + 2)}" rx="205" ry="40" fill="url(#dawn-{uid})"/>'
+             f'<ellipse cx="{_n(x_end)}" cy="{_n(base + 1)}" rx="92" ry="15" fill="url(#core-{uid})"/></g>'
+             f'<g clip-path="url(#dn-{uid})" opacity="0.55">'
+             f'<ellipse cx="{_n(x_end * 0.47)}" cy="{_n(base)}" rx="{_n(x_end * 0.56)}" ry="13" fill="url(#ionlow-{uid})"/>'
+             f'<ellipse cx="{_n(x_end)}" cy="{_n(base)}" rx="200" ry="20" fill="url(#dawn-{uid})"/></g>'
+             f'<path d="M {_n(x_end - 150)} {_n(base)} H {_n(x_end + 150)}" stroke="url(#streak-{uid})" stroke-width="3.2" filter="url(#blur-{uid})" fill="none"/>')
+
+    # Sky: thin over the measured range, full past the end of it, with a few bright stars.
+    measured = _starfield(W, 1618, 190, lambda x, y: 0.62 if x < x_end - 150 else 0.0, keep_clear, base - 16)
+    beyond = _starfield(W, 2718, 520, lambda x, y: min(1.0, max(0.0, (x - (x_end - 190)) / 170)) * (1.0 if y < base - 20 else 0.35), keep_clear, base - 4)
+    bright = [(W - 148, 22, 1.5, ION_HOT, "gl"), (W - 34, 64, 1.25, ION_HOT, "gl"), (W - 238, 46, 1.0, GOLD_HOT, "gw"), (W - 66, 14, 1.0, ION_HOT, "gl"),
+              (x_end - 104, 26, 1.15, ION_HOT, "gl"), (64, 26, 1.2, ION_HOT, "gl"), (118, 78, 0.8, ION_HOT, "gl")]
+    sky = measured + beyond + "".join(_glint(x, y, s, c, f"{g}-{uid}") for x, y, s, c, g in bright)
+
+    # The scale: ticks fade in from the left, warm from ion to gold over the last dozen, and stop at a gold tick.
+    ticks = []
+    for v in range(72, 160):
+        x = x_end - (160 - v) * step
+        if x < 4 or (mobile and v % 5):
+            continue
+        warm = max(0.0, min(1.0, (v - 147) / 12))
+        col = _mix(ION, GOLD_HOT, warm * warm * (3 - 2 * warm))
+        hgt, op = (11, 1.0) if v % 15 == 10 else (7, 0.78) if v % 5 == 0 else (4, 0.5)
+        fade = max(0.0, min(1.0, (x - 14) / 160))
+        ticks.append(f'<path d="M {_n(x)} {_n(base)} V {_n(base - hgt)}" stroke="{col}" stroke-opacity="{_n(op * fade)}" stroke-width="{_n(1.7 if mobile else 1.0)}"/>')
+    scale = (f'<path d="M 0 {_n(base)} H {_n(x_end)}" stroke="url(#sp-{uid})" stroke-width="5" opacity="0.5" filter="url(#blur-{uid})" fill="none"/>'
+             f'<path d="M 0 {_n(base)} H {_n(x_end)}" stroke="url(#sp-{uid})" stroke-width="1.1" fill="none"/>'
+             + "".join(ticks)
+             + f'<path d="M {_n(x_end)} {_n(base + 0.5)} V {_n(base - 17)}" stroke="{GOLD_HOT}" stroke-width="4.5" opacity="0.55" filter="url(#blur-{uid})" stroke-linecap="round"/>'
+             f'<path d="M {_n(x_end)} {_n(base + 0.5)} V {_n(base - 17)}" stroke="{GOLD_HOT}" stroke-width="1.9" stroke-linecap="round"/>')
+    dots, n = [], 30                    # past the last tick the line is only dotted, and it fades out
+    for i in range(n):
+        x = x_end + 8 + i * 6.4
+        if x > W - 2:
+            break
+        dots.append(f'<circle cx="{_n(x)}" cy="{_n(base)}" r="{_n(0.85 - 0.3 * i / n)}" fill="{_mix(GOLD_HOT, ION_HOT, min(1.0, i / 12))}" fill-opacity="{_n(0.95 * (1 - i / n) ** 0.8)}"/>')
+
+    # The kit's figure at the eyepiece (build.observer), as a silhouette against the dawn and without its ground shadow.
+    figure = (f'<g transform="translate({_n(fx0)} {_n(fy0)}) scale({k})">'
+              f'<path d="M 92 212 L 92 158 Q 92 122 126 122 Q 160 122 160 158 L 160 212 Z" fill="#0B1528" stroke="{STAR}" stroke-width="5" stroke-linejoin="round"/>'
+              f'<circle cx="126" cy="96" r="25" fill="#0B1528" stroke="{STAR}" stroke-width="5"/>'
+              f'<path d="M 231 118 L 214 212 M 231 118 L 258 212" stroke="{GOLD}" stroke-width="6" stroke-linecap="round" fill="none"/>'
+              f'<path d="M 190 160 L 272 77" stroke="{GOLD}" stroke-width="9" stroke-linecap="round" fill="none"/></g>')
+    mark = build.mark_body(uid).replace("var(--star)", STAR).replace("var(--mark-gold, var(--gold))", GOLD)
+    mark = f'<g transform="translate({_n(mk[0] - 17)} {_n(mk[1] - 17)}) scale(0.17)">{mark}</g>'
+
+    svg = (f'<svg aria-hidden="true" viewBox="0 0 {W} {H}" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block">'
+           f"<defs>{defs}</defs>" + light + sky + scale + "".join(dots)
+           + f'<circle cx="{_n(mk[0])}" cy="{_n(mk[1])}" r="{_n(halo_r)}" fill="url(#halo-{uid})"/>' + figure + mark + "</svg>")
+
+    serif, caps = "'Spectral', Georgia, 'Times New Roman', serif", "'Spectral SC', 'Spectral', Georgia, serif"
+    # The r's flag meets the y's serif at this size, so that one pair is opened by hand.
+    name = (f'<h1 style="position: absolute; left: 0; top: {_n(name_top * S)}px; width: 100%; margin: 0; text-align: center; white-space: nowrap; '
+            f'font-family: {serif}; font-weight: 300; font-size: {fs * S}px; line-height: 1; letter-spacing: -0.01em; color: {STAR}; '
+            f'text-shadow: 0 0 {12 * S}px rgba(92,225,255,0.30)">The Visiona<span style="letter-spacing: 0.05em">r</span>y</h1>')
+    tagline = ""
+    if not mobile:
+        tagline = (f'<div style="position: absolute; left: {150 * S}px; top: {37 * S}px; display: flex; flex-direction: column; gap: {6 * S}px">'
+                   f'<div style="width: {30 * S}px; height: {1 * S}px; border-radius: {1 * S}px; background: linear-gradient(90deg, {GOLD}, {ION})"></div>'
+                   f'<p style="margin: 0; font-family: {caps}; font-weight: 500; font-size: {10.5 * S}px; line-height: 1.38; letter-spacing: 0.14em; color: {ION}">A publication<br>on psychometrics</p></div>')
+    root = f'<div style="position: relative; width: {W * S}px; height: {H * S}px; overflow: hidden; background: {NAVY}; color: {STAR}; font-family: {serif}">'
+    return W, H, root + svg + tagline + name + "</div>"
+
+
+def subreddit_banner(mobile=False):
+    w, h, markup = subreddit_banner_markup(mobile)
+    return f"""<!doctype html><html><head><meta charset="utf-8"><base href="http://127.0.0.1:{PORT}/"><style>{CSS}
+body {{ width: {w * SUB_SCALE}px; height: {h * SUB_SCALE}px; }}
+</style></head><body>{markup}</body></html>"""
+
+
 FIT = """async () => {
   await document.fonts.ready;
   const t = document.getElementById('title');
@@ -183,6 +354,8 @@ async def main():
             await render(page, reddit_banner(), 1600, 480, os.path.join(BRAND_DIR, "reddit-banner-1600x480.png"))
             await render(page, reddit_banner(1920, 384, 118, 58), 1920, 384, os.path.join(BRAND_DIR, "reddit-banner-1920x384.png"))
             await render(page, reddit_avatar(), 512, 512, os.path.join(BRAND_DIR, "reddit-avatar-512.png"))
+            await render(page, subreddit_banner(), 2144, 256, os.path.join(BRAND_DIR, "subreddit-banner-desktop-2144x256.png"))
+            await render(page, subreddit_banner(mobile=True), 2160, 256, os.path.join(BRAND_DIR, "subreddit-banner-mobile-2160x256.png"))
             await b.close()
     finally:
         server.terminate()

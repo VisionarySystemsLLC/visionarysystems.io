@@ -10,7 +10,7 @@ src/style.css     the whole design system (tokens at the top)
 src/assets/       favicons, the home-screen icon, link-preview images (og/), self-hosted fonts (fonts/)
 build.py          turns content/ and src/ into docs/
 tools/og.py       renders the link-preview images and the Reddit assets
-brand/            Reddit banner and avatar, rendered from the site's own mark and type
+brand/            Reddit profile banner and avatar and the r/TheVisionary banner, rendered from the site's own mark and type
 docs/             the published site (GitHub Pages serves this folder)
 ```
 
