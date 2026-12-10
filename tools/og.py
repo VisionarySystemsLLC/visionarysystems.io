@@ -198,13 +198,24 @@ def subreddit_banner_markup(mobile=False):
     observer standing past the end of it at dawn, and the mark in the sky on the telescope's line of sight.
 
     Returns the size in design units and the markup, which carries its own inline styles and one SVG with literal
-    colors, so the same markup can be shown outside this page. The mobile version drops the tagline and thins the
-    ticks, since both vanish at phone size. The lower-left corner stays quiet because the community avatar overlaps it."""
+    colors, so the same markup can be shown outside this page. On desktop the lower-left corner stays quiet because
+    the community avatar overlaps it.
+
+    The mobile version is laid out for the Reddit app, which shows only the middle two fifths of the file at full
+    height (about 447 of its 1080 units on a 393 pt phone), under the status bar and its own floating buttons. So it
+    has no tagline, a small nameplate in the gap between the back button and the action buttons, and the scale below
+    the buttons. The observer stays right of what a phone shows and appears on wider screens."""
     S = SUB_SCALE
     W, H = (1080, 128) if mobile else (1072, 128)
     uid = "sm" if mobile else "sd"
-    base = 108.0                        # the horizon: the scale's spine
-    x_end = 880 if mobile else 876      # where the scale stops
+    if mobile:
+        base, x_end = 121.5, 800        # the horizon (the scale's spine) and where the scale stops: just right of what a phone shows
+        fs, name_cx, name_base, name_glow = 26, 472, 100.0, 7
+        tick_h, dawn_rx = (8, 5, 0), 230
+    else:
+        base, x_end = 108.0, 876
+        fs, name_cx, name_base, name_glow = 66, W / 2, 69.0, 12
+        tick_h, dawn_rx = (11, 7, 4), 205
     step = (x_end - 130) / 75           # one tick
     k = 0.42                            # the observer's size against the kit's drawing
     fx0, fy0 = x_end + 15 - 92 * k, base - 212 * k
@@ -212,11 +223,10 @@ def subreddit_banner_markup(mobile=False):
     mk = (tube[0] + 0.7028 * 23, tube[1] - 0.7114 * 23)      # the mark, on the line of sight
     halo_r = min(mk[1] - 3, 33)                              # the whole halo stays inside the frame
 
-    fs = 72 if mobile else 66           # Spectral Light, as on the site's page titles
-    name_base = 69.0                    # the nameplate's baseline
+    # The nameplate is Spectral Light, as on the site's page titles: fs is its size, name_cx its centre, name_base its baseline.
     name_top = name_base - 0.80 * fs    # Spectral's ascent is 1.06 em and its descent 0.46, so the baseline sits 0.80 em down a 1 em line
     name_w = 6.08 * fs
-    keep_clear = [(W / 2 - name_w / 2 - 10, name_base - 0.75 * fs - 12, W / 2 + name_w / 2 + 10, name_base + 0.24 * fs + 3),
+    keep_clear = [(name_cx - name_w / 2 - 10, name_base - 0.75 * fs - 12, name_cx + name_w / 2 + 10, name_base + 0.24 * fs + 3),
                   (fx0 + 32, fy0 + 26, fx0 + 122, base), (mk[0] - 13, mk[1] - 18, mk[0] + 13, mk[1] + 18)]
     if not mobile:
         keep_clear.append((140, 26, W / 2 - name_w / 2 - 10, 86))    # the tagline, and the gap between it and the nameplate
@@ -240,7 +250,7 @@ def subreddit_banner_markup(mobile=False):
              f'<g clip-path="url(#up-{uid})">'
              f'<ellipse cx="{_n(x_end * 0.47)}" cy="{_n(base)}" rx="{_n(x_end * 0.56)}" ry="27" fill="url(#ionlow-{uid})"/>'
              f'<ellipse cx="{_n(x_end + 58)}" cy="{_n(base - 46)}" rx="400" ry="92" fill="url(#ion-{uid})"/>'
-             f'<ellipse cx="{_n(x_end)}" cy="{_n(base + 2)}" rx="205" ry="40" fill="url(#dawn-{uid})"/>'
+             f'<ellipse cx="{_n(x_end)}" cy="{_n(base + 2)}" rx="{dawn_rx}" ry="40" fill="url(#dawn-{uid})"/>'
              f'<ellipse cx="{_n(x_end)}" cy="{_n(base + 1)}" rx="92" ry="15" fill="url(#core-{uid})"/></g>'
              f'<g clip-path="url(#dn-{uid})" opacity="0.55">'
              f'<ellipse cx="{_n(x_end * 0.47)}" cy="{_n(base)}" rx="{_n(x_end * 0.56)}" ry="13" fill="url(#ionlow-{uid})"/>'
@@ -252,6 +262,8 @@ def subreddit_banner_markup(mobile=False):
     beyond = _starfield(W, 2718, 520, lambda x, y: min(1.0, max(0.0, (x - (x_end - 190)) / 170)) * (1.0 if y < base - 20 else 0.35), keep_clear, base - 4)
     bright = [(W - 148, 22, 1.5, ION_HOT, "gl"), (W - 34, 64, 1.25, ION_HOT, "gl"), (W - 238, 46, 1.0, GOLD_HOT, "gw"), (W - 66, 14, 1.0, ION_HOT, "gl"),
               (x_end - 104, 26, 1.15, ION_HOT, "gl"), (64, 26, 1.2, ION_HOT, "gl"), (118, 78, 0.8, ION_HOT, "gl")]
+    if mobile:                          # those lie outside what a phone shows; these sit clear of its clock and buttons
+        bright += [(338, 50, 1.1, ION_HOT, "gl"), (632, 58, 0.9, ION_HOT, "gl"), (748, 50, 1.0, ION_HOT, "gl")]
     sky = measured + beyond + "".join(_glint(x, y, s, c, f"{g}-{uid}") for x, y, s, c, g in bright)
 
     # The scale: ticks fade in from the left, warm from ion to gold over the last dozen, and stop at a gold tick.
@@ -262,7 +274,7 @@ def subreddit_banner_markup(mobile=False):
             continue
         warm = max(0.0, min(1.0, (v - 147) / 12))
         col = _mix(ION, GOLD_HOT, warm * warm * (3 - 2 * warm))
-        hgt, op = (11, 1.0) if v % 15 == 10 else (7, 0.78) if v % 5 == 0 else (4, 0.5)
+        hgt, op = (tick_h[0], 1.0) if v % 15 == 10 else (tick_h[1], 0.78) if v % 5 == 0 else (tick_h[2], 0.5)
         fade = max(0.0, min(1.0, (x - 14) / 160))
         ticks.append(f'<path d="M {_n(x)} {_n(base)} V {_n(base - hgt)}" stroke="{col}" stroke-opacity="{_n(op * fade)}" stroke-width="{_n(1.7 if mobile else 1.0)}"/>')
     scale = (f'<path d="M 0 {_n(base)} H {_n(x_end)}" stroke="url(#sp-{uid})" stroke-width="5" opacity="0.5" filter="url(#blur-{uid})" fill="none"/>'
@@ -292,9 +304,9 @@ def subreddit_banner_markup(mobile=False):
 
     serif, caps = "'Spectral', Georgia, 'Times New Roman', serif", "'Spectral SC', 'Spectral', Georgia, serif"
     # The r's flag meets the y's serif at this size, so that one pair is opened by hand.
-    name = (f'<h1 style="position: absolute; left: 0; top: {_n(name_top * S)}px; width: 100%; margin: 0; text-align: center; white-space: nowrap; '
+    name = (f'<h1 style="position: absolute; left: {_n((name_cx - W / 2) * S)}px; top: {_n(name_top * S)}px; width: 100%; margin: 0; text-align: center; white-space: nowrap; '
             f'font-family: {serif}; font-weight: 300; font-size: {fs * S}px; line-height: 1; letter-spacing: -0.01em; color: {STAR}; '
-            f'text-shadow: 0 0 {12 * S}px rgba(92,225,255,0.30)">The Visiona<span style="letter-spacing: 0.05em">r</span>y</h1>')
+            f'text-shadow: 0 0 {name_glow * S}px rgba(92,225,255,0.30)">The Visiona<span style="letter-spacing: 0.05em">r</span>y</h1>')
     tagline = ""
     if not mobile:
         tagline = (f'<div style="position: absolute; left: {150 * S}px; top: {37 * S}px; display: flex; flex-direction: column; gap: {6 * S}px">'
