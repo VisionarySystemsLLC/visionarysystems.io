@@ -10,7 +10,7 @@ src/style.css     the whole design system (tokens at the top)
 src/assets/       favicons, the home-screen icon, link-preview images (og/), self-hosted fonts (fonts/)
 build.py          turns content/ and src/ into docs/
 tools/og.py       renders the link-preview images and the Reddit assets
-brand/            Reddit profile banner and avatar and the r/TheVisionary banner, rendered from the site's own mark and type
+brand/            Reddit profile banner and avatar and the r/TheVisionary banner, rendered from the site's own mark and type (the site's look follows that banner)
 docs/             the published site (GitHub Pages serves this folder)
 ```
 
@@ -42,16 +42,19 @@ Or send the posted text and permalink to Claude, which does the same steps and p
 
 - Site copy lives in `build.py` (home, the Scan, The Visionary, About). Edit there, rebuild, push.
 - Widths are tokens at the top of `src/style.css`: `--wide` (the whole container), `--rail` (the heading rail on interior sections), `--measure` (prose inside the content column) and `--measure-essay` (essay pages). Paragraphs are justified and hyphenated from 760px up and left-aligned on phones. The rail layout switches on at 1000px; below that, headings stack above their content.
-- Two accent colors: `--gold` (the mark, links, actions, numbers) and `--ion` (labels, thresholds, the far end of every gradient). Glows use `--glow` and `--glow-ion`.
+- The scene is the r/TheVisionary banner, "Past the Scale": a night sky over a horizon that carries an instrument scale. Three lights: `--ion` for what is measured (the scale, labels, figures), `--gold` for the mark, links and actions, and `--dawn` only where the scale ends. Glows use `--glow` and `--glow-ion`.
+- The scale is `pts()` in `build.py` and `.pts` in the stylesheet, drawn in CSS so it holds at any width. Whatever holds one sets `--end` (where the scale stops, as a fraction of the width), `--base` (the horizon's height above the bottom edge), `--u` (the size of the glows), `--tk` (tick height) and `--step` (tick spacing). It appears under the home hero, in the publication's masthead, as a slim rule under every page head (`pts-rule`), and along the footer.
+- The observer and the mark are `scene()`: the banner's figure, standing past the last tick with the mark on the telescope's line of sight. The home hero and the masthead each hold one, sized by `--scene-h`. On the home hero at 1000px and wider, the mark is a larger one further along that line (`far=True`), joined to the telescope by a dotted line of sight, so the upper sky is not empty; phones and the masthead keep the banner's small mark. The hero's five-star constellation is laid out in the script at the foot of `build.py` and sits in the open sky between the headline and the mark on wide screens.
+- The publication page opens on `masthead()`, which is the banner itself, live: tagline, nameplate in Spectral Light, and the scene.
 - Interior pages are built from `section(rail(...), content)` in `build.py`: the first argument is the heading and its small label, the second is everything beside it.
-- There is no signup form on purpose. Substack collects subscribers once the publication launches in 2027; until then the publication page points people to r/TheVisionary, the Reddit account and the contact address. The subreddit's address is `SUBREDDIT` in `build.py`, and the footer links it on every page. The Calibration Series continues as the precursor until launch.
+- Email signup runs on Substack. Set `SUBSTACK` in `build.py` to the publication's address (no trailing slash) and rebuild: the first-issue block on the publication page and the foot of every essay then carry a button to its subscribe page. While `SUBSTACK` is empty, the publication page points people to r/TheVisionary, the Reddit account and the contact address instead. The subreddit's address is `SUBREDDIT` in `build.py`, and the footer links it on every page. The Calibration Series continues as the precursor until launch.
 - The calibration numbers (47 started, 8 finished, 6 reached The Zenith) are from the September note. Update them in `build.py` when the next note publishes.
 - The Calibration Series counts up ("No. 1", "No. 2", and so on) with no stated total, and it ends when The Visionary launches. The label comes from `series_no()` in `build.py`; the published count comes from the files in `content/essays/`.
 - The design scales with the screen: the root font size grows from 16px at laptop width to 21px on wide monitors, and everything is measured in rem, so proportions and line lengths hold from a phone to an ultrawide. There is also a print stylesheet for the essays.
 - Spectral (300 for page titles, 400, 500, 600) and Spectral SC are self-hosted from `src/assets/fonts/` (OFL license alongside), so nothing loads from Google.
-- Page heads are two columns: eyebrow, title and lede on the left; a figure or facts on the right (`page_head()` in `build.py` takes the right-hand block as its last argument).
+- Page heads are two columns: eyebrow, title and lede on the left; a figure or facts on the right (`page_head()` in `build.py` takes the right-hand block as its last argument). A slim stretch of the scale follows each one.
 - Essay pages have a paper theme (the "Read on paper" button), remembered per browser in `localStorage`. The tokens for it are under `:root[data-theme="paper"]` in the stylesheet. Other pages stay navy.
-- Motion is confined to the hero (a few stars twinkle, a spark rides the mark's ring, the mark breathes) and the reading-progress line on essays, and all of it switches off under the reader's reduced-motion setting.
+- Motion is confined to the hero and the masthead (the sky turns slowly around the mark, a few stars twinkle, a spark rides the mark's ring on the home page, the mark's halo breathes) and the reading-progress line on essays, and all of it switches off under the reader's reduced-motion setting.
 - The profile figure on the Scan page is illustrative (`profile_figure()` in `build.py` holds the five values and their error widths). The observer figure is `observer()`.
 - The "Coming in 2027" framing appears in several places in `build.py` (home kicker and paragraph, publication page kicker, intro and first-issue note, and the publication page's description) and in the site card in `tools/og.py`. Change them together.
 - GitHub Pages settings: source is the `main` branch, folder `/docs`, custom domain `visionarysystems.io`. `docs/CNAME` is written by the build, so never delete it.

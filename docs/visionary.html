@@ -39,28 +39,29 @@
 <nav class="site-nav" aria-label="Site"><a href="scan.html">The Scan</a><a href="visionary.html" aria-current="page">The Visionary</a><a href="about.html">About</a></nav>
 </div></header>
 <main>
-<section class="band band-page">
-<div class="wrap page-head">
-<div><p class="eyebrow">The publication</p>
-<h1>The Visionary</h1>
-<p class="lede">A publication on psychometrics, written from inside an instrument's calibration.</p></div>
-<figure class="observer" aria-hidden="true"><svg viewBox="0 0 340 236" fill="none">
-<circle cx="28" cy="38" r="1.4" fill="var(--star)" fill-opacity="0.55"/><circle cx="74" cy="20" r="1.1" fill="var(--star)" fill-opacity="0.45"/><circle cx="118" cy="52" r="1.2" fill="var(--ion)" fill-opacity="0.7"/><circle cx="176" cy="30" r="1.0" fill="var(--star)" fill-opacity="0.4"/><circle cx="300" cy="104" r="1.3" fill="var(--star)" fill-opacity="0.5"/><circle cx="212" cy="64" r="0.9" fill="var(--star)" fill-opacity="0.35"/><circle cx="52" cy="96" r="1.0" fill="var(--gold)" fill-opacity="0.6"/><circle cx="262" cy="28" r="1.1" fill="var(--ion)" fill-opacity="0.55"/><circle cx="326" cy="80" r="0.9" fill="var(--star)" fill-opacity="0.4"/><g class="obs-sky" transform="translate(293 17) scale(0.19)"><defs>
-<mask id="rm-obpub"><rect width="200" height="200" fill="#fff"/><path d="M 67.3 129.44 A 44 44 0 0 0 132.7 129.44" stroke="#000" stroke-width="15" fill="none"/></mask>
-<mask id="gm-obpub"><rect width="200" height="200" fill="#fff"/><ellipse cx="100" cy="100" rx="19" ry="79" stroke="#000" stroke-width="14" fill="none"/><path d="M 67.3 129.44 A 44 44 0 0 0 132.7 129.44" stroke="#fff" stroke-width="15" fill="none"/></mask>
-</defs>
-<ellipse cx="100" cy="100" rx="19" ry="79" stroke="var(--star)" stroke-width="6.5" fill="none" mask="url(#rm-obpub)"/>
-<circle cx="100" cy="100" r="44" stroke="var(--mark-gold, var(--gold))" stroke-width="10" fill="none" mask="url(#gm-obpub)"/></g>
-<ellipse cx="176" cy="214" rx="104" ry="6" fill="#000" fill-opacity="0.35"/>
-<path d="M 92 212 L 92 158 Q 92 122 126 122 Q 160 122 160 158 L 160 212 Z" fill="var(--field-2)" stroke="var(--star)" stroke-width="5" stroke-linejoin="round"/>
-<circle cx="126" cy="96" r="25" fill="var(--field-2)" stroke="var(--star)" stroke-width="5"/>
+<header class="masthead">
+<canvas id="field" data-plain aria-hidden="true"></canvas>
+<i class="glint glint-ion wide" style="left:87%;top:16%;--s:2.2px" aria-hidden="true"></i><i class="glint glint-ion wide" style="left:97.3%;top:52%;--s:1.9px" aria-hidden="true"></i><i class="glint glint-gold wide" style="left:79%;top:34%;--s:1.6px" aria-hidden="true"></i><i class="glint glint-ion wide" style="left:94.2%;top:10%;--s:1.6px" aria-hidden="true"></i><i class="glint glint-ion wide" style="left:72.5%;top:18%;--s:1.8px" aria-hidden="true"></i><i class="glint glint-ion wide" style="left:5.5%;top:19%;--s:1.9px" aria-hidden="true"></i><i class="glint glint-ion wide" style="left:11%;top:62%;--s:1.4px" aria-hidden="true"></i><i class="glint glint-ion small" style="left:6%;top:9%;--s:1.6px" aria-hidden="true"></i><i class="glint glint-ion small" style="left:93%;top:30%;--s:1.7px" aria-hidden="true"></i><i class="glint glint-gold small" style="left:88%;top:8%;--s:1.3px" aria-hidden="true"></i><i class="glint glint-ion small" style="left:11%;top:58%;--s:1.4px" aria-hidden="true"></i><i class="glint glint-ion small" style="left:40%;top:66%;--s:1.2px" aria-hidden="true"></i>
+<div class="pts pts-mast" aria-hidden="true"><div class="pts-up"><i class="g-ion"></i><i class="g-sky"></i><i class="g-dawn"></i><i class="g-core"></i></div><div class="pts-dn"><i class="g-ion"></i><i class="g-dawn"></i></div><i class="pts-streak"></i><div class="pts-scale"><i></i></div><i class="pts-end"></i><div class="pts-dots"><i></i></div><figure class="scene hero-mark" aria-hidden="true"><svg viewBox="0 -50 400 262" fill="none" focusable="false">
+<path d="M 92 212 L 92 158 Q 92 122 126 122 Q 160 122 160 158 L 160 212 Z" fill="var(--figure)" stroke="var(--star)" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="126" cy="96" r="25" fill="var(--figure)" stroke="var(--star)" stroke-width="5"/>
 <path d="M 231 118 L 214 212 M 231 118 L 258 212" stroke="var(--mark-gold, var(--gold))" stroke-width="6" stroke-linecap="round"/>
 <path d="M 190 160 L 272 77" stroke="var(--mark-gold, var(--gold))" stroke-width="9" stroke-linecap="round"/>
-</svg></figure>
-</div>
+<g class="near"><defs><radialGradient id="sh-scmastn"><stop offset="0.00" stop-color="#FFB830" stop-opacity="0.360"/><stop offset="0.10" stop-color="#FFB830" stop-opacity="0.351"/><stop offset="0.20" stop-color="#FFB830" stop-opacity="0.326"/><stop offset="0.30" stop-color="#FFB830" stop-opacity="0.286"/><stop offset="0.40" stop-color="#FFB830" stop-opacity="0.236"/><stop offset="0.50" stop-color="#FFB830" stop-opacity="0.180"/><stop offset="0.60" stop-color="#FFB830" stop-opacity="0.124"/><stop offset="0.70" stop-color="#FFB830" stop-opacity="0.074"/><stop offset="0.80" stop-color="#FFB830" stop-opacity="0.034"/><stop offset="0.90" stop-color="#FFB830" stop-opacity="0.009"/><stop offset="1.00" stop-color="#FFB830" stop-opacity="0.000"/></radialGradient></defs><circle class="scene-halo" cx="310.7" cy="37.9" r="80" fill="url(#sh-scmastn)"/><g class="mark scene-mark" transform="translate(270.15 -2.63) scale(0.405)"><defs>
+<mask id="rm-scmastn"><rect width="200" height="200" fill="#fff"/><path d="M 67.3 129.44 A 44 44 0 0 0 132.7 129.44" stroke="#000" stroke-width="15" fill="none"/></mask>
+<mask id="gm-scmastn"><rect width="200" height="200" fill="#fff"/><ellipse cx="100" cy="100" rx="19" ry="79" stroke="#000" stroke-width="14" fill="none"/><path d="M 67.3 129.44 A 44 44 0 0 0 132.7 129.44" stroke="#fff" stroke-width="15" fill="none"/></mask>
+</defs>
+<ellipse cx="100" cy="100" rx="19" ry="79" stroke="var(--star)" stroke-width="6.5" fill="none" mask="url(#rm-scmastn)"/>
+<circle cx="100" cy="100" r="44" stroke="var(--mark-gold, var(--gold))" stroke-width="10" fill="none" mask="url(#gm-scmastn)"/></g></g>
+</svg></figure></div>
+<p class="mast-tag">A publication <br>on psychometrics</p>
+<h1 class="nameplate">The Visiona<span>r</span>y</h1>
+</header>
+<section class="band band-page band-mast">
 <div class="wrap section">
 <div class="rail"><p class="kicker">Coming in 2027</p></div>
 <div class="content"><div class="prose">
+<p class="lede">A publication on psychometrics, written from inside an instrument's calibration.</p>
 <p>Most writing about intelligence testing is written by people who have never had to norm anything. The Visionary is written by someone who is in the middle of it, with the dropout tables and the item statistics on the desk. It covers what tests can and can't tell you, which parts of the field's orthodoxy survive contact with data, and what the Scan's own calibration turns up as it goes.</p>
 <p>The Visionary is coming in 2027. The Calibration Series is its precursor: a series of pieces about building and calibrating the Scan, posted first on r/cognitiveTesting, where the arguments get tested in the comments, and archived here. The series runs until launch, and the launch builds on it.</p>
 <p>Visionaries are those who care to look through the instrument, to see beyond.</p>
@@ -107,11 +108,7 @@
 </div>
 </section>
 </main>
-<footer class="site-footer"><svg class="horizon" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-<defs><linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CE1FF" stop-opacity="0.11"/><stop offset="1" stop-color="#5CE1FF" stop-opacity="0"/></linearGradient></defs>
-<path d="M0 80 L0 58 Q 500 -34 1000 58 L1000 80 Z" fill="url(#hz)"/>
-<path d="M0 58 Q 500 -34 1000 58" fill="none" stroke="#5CE1FF" stroke-opacity="0.38" stroke-width="1" vector-effect="non-scaling-stroke"/>
-</svg><div class="wrap">
+<footer class="site-footer"><div class="pts pts-foot" aria-hidden="true"><div class="pts-up"><i class="g-ion"></i><i class="g-sky"></i><i class="g-dawn"></i><i class="g-core"></i></div><div class="pts-dn"><i class="g-ion"></i><i class="g-dawn"></i></div><i class="pts-streak"></i><div class="pts-scale"><i></i></div><i class="pts-end"></i><div class="pts-dots"><i></i></div></div><div class="wrap">
 <div>
 <a class="lockup" href="index.html" aria-label="Visionary Systems home"><svg class="mark" viewBox="0 0 200 200" fill="none" aria-hidden="true" focusable="false">
 <defs>
@@ -183,7 +180,8 @@
       c.width = Math.floor(W * dpr); c.height = Math.floor(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // The sky turns around the mark, so the stars are laid out in a disc around it that covers the canvas at every angle.
-      var m = document.querySelector(".hero-mark .mark"), mr = m && m.getBoundingClientRect();
+      var ms = document.querySelectorAll(".hero-mark .mark"), mr = null;
+      for (var q0 = 0; q0 < ms.length; q0++) { var bb = ms[q0].getBoundingClientRect(); if (bb.width) { mr = bb; break; } }
       pivot = mr ? { x: mr.left + mr.width / 2 - r.left, y: mr.top + mr.height / 2 - r.top } : { x: W * 0.72, y: H * 0.5 };
       var far = 0, cs = [[0, 0], [W, 0], [0, H], [W, H]];
       for (var q = 0; q < 4; q++) far = Math.max(far, Math.hypot(cs[q][0] - pivot.x, cs[q][1] - pivot.y));
@@ -191,11 +189,12 @@
       stars = [];
       for (var i = 0; i < n; i++) {
         var roll = rnd(), rad = far * Math.sqrt(rnd()), th = rnd() * 6.283, s = 0.5 + rnd() * 1.2, a = 0.10 + rnd() * 0.40;
-        var col = roll > 0.95 ? "255,184,48" : roll > 0.85 ? "92,225,255" : "238,242,255";
-        if (roll > 0.85) a = 0.75;
+        var col = roll > 0.95 ? "255,184,48" : roll > 0.78 ? "92,225,255" : "238,242,255";
+        if (roll > 0.78) a = 0.75;
         stars.push({ x: rad * Math.cos(th), y: rad * Math.sin(th), s: s, c: col, a: a, tw: rnd() < 0.4, ph: rnd() * 6.283, rate: 0.8 + rnd() * 1.8 });
       }
-      pts = [[0.06, 0.28], [0.11, 0.42], [0.16, 0.36], [0.2, 0.55], [0.17, 0.72]].map(function (p) { return [p[0] * W - pivot.x, p[1] * H - pivot.y]; });
+      pts = (W >= 1000 ? [[0.49, 0.15], [0.545, 0.29], [0.6, 0.2], [0.655, 0.36], [0.705, 0.25]] : [[0.06, 0.28], [0.11, 0.42], [0.16, 0.36], [0.2, 0.55], [0.17, 0.72]]).map(function (p) { return [p[0] * W - pivot.x, p[1] * H - pivot.y]; });
+      if (c.hasAttribute("data-plain")) pts = [];
       return true;
     }
     function draw(t) {
@@ -209,10 +208,10 @@
         ctx.beginPath(); ctx.arc(st.x, st.y, sz, 0, 6.283);
         ctx.fillStyle = "rgba(" + st.c + "," + a.toFixed(3) + ")"; ctx.fill();
       }
-      ctx.strokeStyle = "rgba(92,225,255,0.26)"; ctx.lineWidth = 0.7; ctx.beginPath();
+      ctx.strokeStyle = "rgba(92,225,255,0.34)"; ctx.lineWidth = 0.8; ctx.beginPath();
       for (var j = 0; j < pts.length; j++) { if (j === 0) ctx.moveTo(pts[j][0], pts[j][1]); else ctx.lineTo(pts[j][0], pts[j][1]); }
       ctx.stroke();
-      for (var k = 0; k < pts.length; k++) { ctx.beginPath(); ctx.arc(pts[k][0], pts[k][1], k === 2 ? 1.8 : 1.3, 0, 6.283); ctx.fillStyle = k === 2 ? "rgba(255,184,48,0.75)" : k === 4 ? "rgba(92,225,255,0.7)" : "rgba(238,242,255,0.6)"; ctx.fill(); }
+      for (var k = 0; k < pts.length; k++) { ctx.beginPath(); ctx.arc(pts[k][0], pts[k][1], k === 2 ? 2.2 : 1.7, 0, 6.283); ctx.fillStyle = k === 2 ? "rgba(255,184,48,0.85)" : k === 4 ? "rgba(92,225,255,0.85)" : "rgba(238,242,255,0.75)"; ctx.fill(); }
       ctx.restore();
     }
     var visible = true, running = false, last = 0;

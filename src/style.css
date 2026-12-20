@@ -4,9 +4,11 @@
    that stays put while its content scrolls, and the content column beside it
    carries the prose and the structural blocks (facts, coordinates, tier map,
    archive). Body text is justified with hyphenation above phone width.
-   Two lights on the field: gold for the mark, links, actions, and numbers; ion
-   blue for labels, thresholds, and the far end of every gradient. Nothing glows
-   that is not meant to be looked at or touched. Spectral is self-hosted
+   The scene is the r/TheVisionary banner, "Past the Scale": a night sky over a
+   horizon that carries an instrument scale. The scale is ion blue, it warms to
+   gold and stops at a gold tick, and past the tick there is a dawn. So there are
+   three lights: ion for what is measured (the scale, labels, figures), gold for
+   the mark, links and actions, and the dawn's orange only where the scale ends. Spectral is self-hosted
    (assets/fonts, OFL), with Spectral SC for the small-caps labels. Essay pages
    offer a paper theme; everything else stays navy. */
 
@@ -22,8 +24,16 @@
 
 :root {
   --field: #0A1628;      /* deep navy, page ground */
-  --field-2: #132340;    /* raised navy, panels and bands */
+  --field-2: #0F2038;    /* raised navy, panels and bands: the sky near the horizon */
   --field-0: #0A1020;    /* mark field, deepest band */
+  --sky-0: #070D1B;      /* the top of the night sky */
+  --sky-1: #0E1F3A;      /* the sky where it meets the horizon */
+  --ground: #080F1E;     /* below the horizon */
+  --ground-0: #060B17;
+  --figure: #0B1528;     /* the observer, a silhouette against the dawn */
+  --dawn: #FF8A3D;       /* the dawn past the end of the scale */
+  --scale-a: rgba(92, 225, 255, 0.75);   /* the scale's spine, near its start and near its end */
+  --scale-b: rgba(92, 225, 255, 0.95);
   --gold: #FFB830;       /* luminous gold on navy */
   --gold-hot: #FFCB5C;   /* gold at hover: hotter, not a new hue */
   --gold-deep: #DE9A00;  /* gold for fills that carry dark text */
@@ -33,7 +43,7 @@
   --star: #EEF2FF;       /* starlight, headings and the lens */
   --ink: #D5DCEC;        /* running text, starlight dimmed one step */
   --slate: #8B9AAD;      /* secondary text, the wordmark's second word */
-  --line: rgba(139, 154, 173, 0.26);
+  --line: rgba(110, 200, 235, 0.2);     /* hairlines, leaning ion */
   --glow: rgba(255, 184, 48, 0.35);
   --glow-ion: rgba(92, 225, 255, 0.30);
   --neon: linear-gradient(90deg, var(--gold), var(--ion));
@@ -63,6 +73,14 @@
   --field: #F6F2E9;
   --field-2: #ECE6D8;
   --field-0: #F6F2E9;
+  --sky-0: #F6F2E9;
+  --sky-1: #F6F2E9;
+  --ground: #F6F2E9;
+  --ground-0: #F6F2E9;
+  --figure: #ECE6D8;
+  --dawn: #C2571A;
+  --scale-a: rgba(14, 116, 144, 0.55);
+  --scale-b: rgba(14, 116, 144, 0.85);
   --gold: #9A6700;
   --gold-hot: #7A5200;
   --gold-deep: #DE9A00;
@@ -114,7 +132,7 @@ body::before {
 }
 :root[data-theme="paper"] body::before { mix-blend-mode: multiply; }
 
-::selection { background: var(--gold); color: var(--field-0); }
+::selection { background: var(--ion); color: var(--field-0); }
 
 img, svg { max-width: 100%; }
 
@@ -133,7 +151,7 @@ h1, h2, h3 {
   margin: 0;
   text-wrap: balance;
 }
-h1 { font-size: var(--h1); font-weight: 300; letter-spacing: -0.01em; line-height: 1.04; }
+h1 { font-size: var(--h1); font-weight: 300; letter-spacing: -0.01em; line-height: 1.04; text-shadow: 0 0 0.2em var(--glow-ion); }
 h2 { font-size: clamp(1.45rem, 1.1rem + 1.2vw, 1.75rem); line-height: 1.2; }
 h3 { font-size: 1.25rem; line-height: 1.3; }
 
@@ -221,7 +239,7 @@ em { font-style: italic; }
   position: absolute;
   left: 0; right: 0; bottom: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold) 28%, var(--ion) 72%, transparent);
+  background: linear-gradient(90deg, transparent 2%, var(--ion) 24%, var(--ion) 66%, var(--gold-hot) 81.7%, transparent 93%);
   opacity: 0.8;
   box-shadow: 0 0 16px var(--glow-ion);
 }
@@ -256,14 +274,21 @@ em { font-style: italic; }
 
 .site-nav { display: flex; flex-wrap: wrap; gap: 1.6rem; }
 .site-nav a { color: var(--ink); text-decoration: none; font-family: var(--caps); font-size: 0.98rem; letter-spacing: 0.08em; }
-.site-nav a:hover { color: var(--gold-hot); }
+.site-nav a:hover { color: var(--ion-hot); }
 .site-nav a[aria-current="page"] { color: var(--gold); text-shadow: 0 0 10px var(--glow); }
 
-/* Hero (home) */
+/* Hero (home): the banner's scene at page size. The headline stands over the measured range; the scale runs
+   under it and stops; the observer stands past the last tick with the mark on the telescope's line of sight. */
 
 .hero {
+  --end: 0.54;                              /* where the scale stops, as a fraction of the width */
+  --base: clamp(40px, 5.2vw, 84px);         /* the horizon's height above the bottom edge */
+  --scene-h: clamp(240px, 27vw, 400px);     /* the observer and the mark */
+  --u: clamp(1.4px, 0.15vw, 2.3px);         /* one unit of the banner's light */
+  --tk: 1.5px;                              /* one unit of tick height */
+  --step: 14px;                             /* one tick */
   position: relative;
-  background: var(--field-0);
+  background: linear-gradient(180deg, var(--sky-0) 0%, var(--field) 56%, var(--sky-1) 100%);
   overflow: hidden;
   border-bottom: 1px solid var(--line);
 }
@@ -272,9 +297,7 @@ em { font-style: italic; }
   position: absolute;
   inset: -12%;
   pointer-events: none;
-  background:
-    radial-gradient(42% 60% at 76% 50%, rgba(255, 184, 48, 0.19), transparent 68%),
-    radial-gradient(36% 52% at 12% 96%, rgba(92, 225, 255, 0.16), transparent 68%);
+  background: radial-gradient(40% 52% at 20% 10%, rgba(92, 225, 255, 0.07), transparent 70%);
 }
 @keyframes aurora {
   0%   { transform: translate(0, 0) scale(1); }
@@ -285,44 +308,39 @@ em { font-style: italic; }
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: none; }
 }
+@keyframes dawn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .hero::before { animation: aurora 20s ease-in-out infinite alternate; }
   .hero-text > * { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .hero-text > :nth-child(2) { animation-delay: 0.12s; }
   .hero-text > :nth-child(3) { animation-delay: 0.24s; }
-  .hero-mark { animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .hero .scene, .masthead .scene { animation: dawn 1.4s ease-out both; }
   html.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
   html.js .reveal.in { opacity: 1; transform: none; }
 }
-.hero canvas {
+.hero canvas, .masthead canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
-.horizon {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  width: 100%;
-  height: clamp(44px, 6vw, 96px);
-  display: block;
-  pointer-events: none;
-}
 .hero .wrap {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 2.2rem;
-  padding-block: 3.6rem 4rem;
+  padding-block: 3.4rem calc(var(--base) + var(--scene-h) + 1.4rem);
 }
 @media (min-width: 1000px) {
-  .hero .wrap { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 3rem; padding-block: 6rem; }
+  .hero .wrap { padding-block: 5.6rem calc(var(--base) + 4.4rem); min-height: calc(var(--base) + var(--scene-h) * 1.25 + 4rem); }
+  .hero-text { max-width: min(50%, 44rem); }
 }
 @media (max-width: 999px) {
-  .hero-mark { order: -1; }
-  .hero-mark .mark { width: min(13rem, 46vw); }
+  .hero { --end: 0.4; --scene-h: clamp(190px, 34vw, 280px); --tk: 1.2px; --step: 11px; }
+}
+@media (max-width: 560px) {
+  .hero { --end: 0.32; --scene-h: clamp(160px, 46vw, 220px); --tk: 1px; --step: 10px; }
 }
 .hero-text { min-width: 0; }
 .hero-text h1 { margin-bottom: 1.3rem; }
@@ -332,19 +350,13 @@ em { font-style: italic; }
   color: var(--ink);
 }
 .hero-text .lede { max-width: 38rem; }
-.hero-mark { display: flex; justify-content: center; }
-.hero-mark .mark {
-  width: min(22rem, 60vw);
-  height: auto;
-  filter: drop-shadow(0 0 26px var(--glow)) drop-shadow(0 0 70px rgba(255, 184, 48, 0.16));
-}
 .spark { filter: drop-shadow(0 0 3px var(--gold-hot)); }
 @keyframes breathe {
-  from { filter: drop-shadow(0 0 16px var(--glow)) drop-shadow(0 0 50px rgba(255, 184, 48, 0.10)); }
-  to   { filter: drop-shadow(0 0 40px var(--glow)) drop-shadow(0 0 110px rgba(255, 184, 48, 0.26)); }
+  from { opacity: 0.72; }
+  to   { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-mark .mark { animation: breathe 5s ease-in-out infinite alternate; }
+  .scene-halo { animation: breathe 5s ease-in-out infinite alternate; }
 }
 @media (prefers-reduced-motion: reduce) {
   .spark { display: none; }
@@ -403,7 +415,7 @@ em { font-style: italic; }
   .page-head .observer { justify-self: end; }
   .page-head .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.page-head + .section { margin-top: 2.2rem; }
+.pts-rule + .section { margin-top: 2.6rem; }
 .band-page { padding-block: 0 4.5rem; }
 
 /* Facts */
@@ -418,8 +430,9 @@ em { font-style: italic; }
   font-family: var(--display);
   font-size: clamp(1.35rem, 0.9rem + 1.2vw, 2rem);
   line-height: 1.15;
-  color: var(--gold);
-  text-shadow: 0 0 18px var(--glow);
+  font-weight: 300;
+  color: var(--star);
+  text-shadow: 0 0 22px var(--glow-ion);
   font-variant-numeric: tabular-nums;
 }
 .fact .label { color: var(--slate); font-size: 0.95rem; margin-top: 0.35rem; }
@@ -564,6 +577,7 @@ em { font-style: italic; }
 .essay-foot { border-top: 1px solid var(--line); padding-block: 1.8rem 3.2rem; color: var(--slate); font-size: 0.95rem; }
 .essay-foot .prose { max-width: var(--measure-essay); }
 .essay-foot a { color: var(--gold); }
+.essay-foot a.button-primary, .essay-foot a.button-primary:hover { color: var(--field-0); }
 @media (max-width: 760px) {
   .essay-body .prose { font-size: 1.05rem; }
 }
@@ -586,6 +600,9 @@ em { font-style: italic; }
   /* Stacked: the series list follows the essay instead of standing in front of it */
   .essay-body .rail { order: 2; margin-top: 2.4rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
 }
+
+.by-email { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin-top: 1.6rem; }
+.by-email .note { color: var(--slate); font-size: 0.95rem; }
 
 /* Contact */
 
@@ -619,10 +636,151 @@ em { font-style: italic; }
 .notfound h1 { margin-top: 1.4rem; }
 .notfound p { margin-top: 1rem; color: var(--ink); }
 
+/* Past the Scale: the banner's horizon. An instrument scale fades in from the left, warms from ion to gold and
+   stops at a gold tick; past the tick the line is only dotted, under a dawn. Whatever holds a .pts sets --end
+   (where the scale stops, as a fraction of the width), --base (the horizon's height above the bottom edge),
+   --u (one unit of the banner's light), --tk (one unit of tick height) and --step (one tick). */
+
+.pts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.pts i { display: block; position: absolute; }
+.pts-up { position: absolute; left: 0; right: 0; top: 0; bottom: var(--base); overflow: hidden; }
+.pts-dn { position: absolute; left: 0; right: 0; bottom: 0; height: var(--base); overflow: hidden; background: linear-gradient(180deg, var(--ground), var(--ground-0)); }
+.pts-dn i { opacity: 0.55; }
+/* The lights fall off as cos squared, as on the banner, so no glow has an edge. --c is the color, --p its peak. */
+.pts-up i, .pts-dn i {
+  background: radial-gradient(closest-side, rgba(var(--c), var(--p)) 0, rgba(var(--c), calc(var(--p) * 0.905)) 20%, rgba(var(--c), calc(var(--p) * 0.655)) 40%, rgba(var(--c), calc(var(--p) * 0.345)) 60%, rgba(var(--c), calc(var(--p) * 0.095)) 80%, rgba(var(--c), 0) 100%);
+}
+.pts .g-ion  { --c: 92, 225, 255; --p: 0.25; left: calc(var(--end) * -9%); width: calc(var(--end) * 112%); }
+.pts-up .g-ion { height: calc(54 * var(--u)); bottom: calc(-27 * var(--u)); }
+.pts-dn .g-ion { height: calc(26 * var(--u)); top: calc(-13 * var(--u)); }
+.pts .g-sky  { --c: 92, 225, 255; --p: 0.27; left: calc(var(--end) * 100% - 342 * var(--u)); width: calc(800 * var(--u)); height: calc(184 * var(--u)); bottom: calc(-46 * var(--u)); }
+.pts .g-dawn { --c: 255, 138, 61; --p: 0.72; left: calc(var(--end) * 100% - 205 * var(--u)); width: calc(410 * var(--u)); }
+.pts-up .g-dawn { height: calc(80 * var(--u)); bottom: calc(-42 * var(--u)); }
+.pts-dn .g-dawn { height: calc(40 * var(--u)); top: calc(-20 * var(--u)); }
+.pts .g-core { --c: 255, 203, 92; --p: 0.78; left: calc(var(--end) * 100% - 92 * var(--u)); width: calc(184 * var(--u)); height: calc(30 * var(--u)); bottom: calc(-16 * var(--u)); }
+.pts-streak { left: calc(var(--end) * 100% - 150 * var(--u)); width: calc(300 * var(--u)); bottom: calc(var(--base) - 1.5px); height: 3px; background: linear-gradient(90deg, rgba(255, 203, 92, 0), rgba(255, 203, 92, 0.9) 50%, rgba(255, 203, 92, 0)); filter: blur(1.6px); }
+
+/* The scale. Ticks are laid out from the last one leftwards, one every --step: every fifteenth is tall, every fifth
+   middling, the rest short, and they warm from ion to gold over the last dozen. The box runs 4px below the horizon
+   so the spine's glow is not cut off by the fade. */
+.pts-scale {
+  position: absolute; left: 0; bottom: calc(var(--base) - 4px); width: calc(var(--end) * 100%); height: calc(11 * var(--tk) + 4px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 10px, #000 min(26%, 210px));
+          mask-image: linear-gradient(90deg, transparent 10px, #000 min(26%, 210px));
+}
+.pts-scale::before, .pts-scale::after { content: ""; position: absolute; left: 0; right: 0; background: linear-gradient(90deg, var(--scale-a), var(--scale-b) 86%, var(--gold-hot)); }
+.pts-scale::before { bottom: 1.5px; height: 5px; opacity: 0.5; filter: blur(1.8px); }
+.pts-scale::after { bottom: 4px; height: 1px; }
+.pts-scale i {
+  inset: 0 0 4px 0;
+  background: linear-gradient(90deg, var(--ion) 0, var(--ion) calc(100% - 13 * var(--step)), var(--gold-hot) calc(100% - var(--step)));
+  -webkit-mask-image: repeating-linear-gradient(270deg, #000 0 1px, transparent 1px calc(15 * var(--step))), repeating-linear-gradient(270deg, rgba(0, 0, 0, 0.78) 0 1px, transparent 1px calc(5 * var(--step))), repeating-linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0 1px, transparent 1px var(--step));
+          mask-image: repeating-linear-gradient(270deg, #000 0 1px, transparent 1px calc(15 * var(--step))), repeating-linear-gradient(270deg, rgba(0, 0, 0, 0.78) 0 1px, transparent 1px calc(5 * var(--step))), repeating-linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0 1px, transparent 1px var(--step));
+  -webkit-mask-size: 100% 100%, 100% 64%, 100% 37%;
+          mask-size: 100% 100%, 100% 64%, 100% 37%;
+  -webkit-mask-position: bottom;
+          mask-position: bottom;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+.pts-end { left: calc(var(--end) * 100% - 1px); bottom: calc(var(--base) - 0.5px); width: 2px; height: calc(17 * var(--tk)); border-radius: 1px; background: var(--gold-hot); box-shadow: 0 0 6px rgba(255, 203, 92, 0.8), 0 0 16px rgba(255, 184, 48, 0.45); }
+.pts-dots {
+  position: absolute; left: calc(var(--end) * 100% + 8px); bottom: calc(var(--base) - 1.5px); width: min(calc(190 * var(--u)), calc((1 - var(--end)) * 100% - 10px)); height: 3px;
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent);
+          mask-image: linear-gradient(90deg, #000, transparent);
+}
+.pts-dots i {
+  inset: 0;
+  background: linear-gradient(90deg, var(--gold-hot), var(--ion-hot) 42%);
+  -webkit-mask-image: radial-gradient(circle at 1.5px 1.5px, #000 0 1.05px, transparent 1.35px);
+          mask-image: radial-gradient(circle at 1.5px 1.5px, #000 0 1.05px, transparent 1.35px);
+  -webkit-mask-size: 9px 3px;
+          mask-size: 9px 3px;
+  -webkit-mask-repeat: repeat-x;
+          mask-repeat: repeat-x;
+}
+
+/* The observer and the mark stand on the horizon with the last tick 56 units into the drawing, which is 400 wide. */
+.scene { position: absolute; margin: 0; height: var(--scene-h); aspect-ratio: 400 / 262; left: calc(var(--end) * 100% - 0.215 * var(--scene-h)); bottom: var(--base); }
+.scene svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scene-mark { filter: drop-shadow(0 0 5px var(--glow)); }
+/* Two marks are drawn: the banner's, close to the telescope, and a larger one further along the line of sight.
+   The far one shows where there is sky to fill, which is the home hero on wide screens. */
+.scene .far { display: none; }
+.scene .sight { opacity: 0.6; }
+@media (min-width: 1000px) {
+  .hero .scene .far { display: inline; }
+  .hero .scene .near { display: none; }
+}
+
+/* A slim stretch of the scale under a page head: no sky, no ground, only the line, the tick and a little dawn. */
+.pts-rule { --end: 0.817; --base: 12px; --u: 0.9px; --tk: 1px; --step: 11px; position: relative; inset: auto; height: 44px; margin-top: 2.2rem; }
+.pts-rule .pts-dn { background: none; }
+.pts-rule .g-sky, .pts-rule .pts-dn i { display: none; }
+
+/* Bright stars: a soft halo, a core, and a four-point flare. --s is the size. */
+.glint { position: absolute; width: calc(var(--s) * 5.2); height: calc(var(--s) * 5.2); transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--star) 0 11%, rgba(166, 240, 255, 0.5) 13%, rgba(166, 240, 255, 0.16) 52%, rgba(166, 240, 255, 0) 100%); }
+.glint::before, .glint::after { content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(166, 240, 255, 0.5); border-radius: 1px; }
+.glint::before { width: calc(var(--s) * 4.8); height: 1px; }
+.glint::after { width: 1px; height: calc(var(--s) * 4.8); }
+.glint-gold { background: radial-gradient(closest-side, var(--star) 0 11%, rgba(255, 203, 92, 0.5) 13%, rgba(255, 203, 92, 0.16) 52%, rgba(255, 203, 92, 0) 100%); }
+.glint-gold::before, .glint-gold::after { background: rgba(255, 203, 92, 0.5); }
+.glint.small { display: none; }
+@media (max-width: 899px) { .glint.wide { display: none; } .glint.small { display: block; } }
+@keyframes glint { from { opacity: 0.55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .glint { animation: glint 3.6s ease-in-out infinite alternate; }
+  .glint:nth-of-type(2n) { animation-duration: 5.2s; animation-delay: -1.3s; }
+  .glint:nth-of-type(3n) { animation-duration: 4.4s; animation-delay: -2.1s; }
+}
+
+/* The publication's masthead: the banner itself, live. Tagline on the left, the nameplate in Spectral Light at the
+   centre, and the observer past the scale on the right. */
+.masthead {
+  --end: 0.817; --base: clamp(30px, 3.6vw, 56px); --scene-h: clamp(120px, 13.8vw, 250px); --u: clamp(1.1px, 0.105vw, 1.9px); --tk: 1.3px; --step: 13px;
+  position: relative;
+  overflow: hidden;
+  height: clamp(210px, 20vw, 330px);
+  background: linear-gradient(180deg, var(--sky-0) 0%, var(--field) 56%, var(--sky-1) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.nameplate {
+  position: absolute; left: 0; right: 0; top: calc((100% - var(--base)) * 0.48); transform: translateY(-50%);
+  margin: 0; max-width: none; text-align: center; white-space: nowrap;
+  font-weight: 300; font-size: clamp(2.6rem, 6.6vw, 7.2rem); line-height: 1; letter-spacing: -0.01em;
+  color: var(--star); text-shadow: 0 0 0.2em rgba(92, 225, 255, 0.3);
+}
+.nameplate span { letter-spacing: 0.05em; }   /* the r's flag meets the y's serif, so that one pair is opened by hand */
+.mast-tag {
+  position: absolute; left: max(var(--gutter), 9.5%); top: calc((100% - var(--base)) * 0.48); transform: translateY(-50%);
+  margin: 0; font-family: var(--caps); font-weight: 500; font-size: clamp(0.78rem, 0.98vw, 1.05rem); line-height: 1.38; letter-spacing: 0.14em; color: var(--ion);
+}
+.mast-tag::before { content: ""; display: block; width: 2.8em; height: 2px; border-radius: 2px; margin-bottom: 0.6em; background: var(--neon); }
+.band-mast { padding-top: 3.2rem; }
+.band-mast .prose .lede { font-size: 1.45rem; line-height: 1.45; color: var(--star); }
+@media (max-width: 899px) {
+  .masthead { --end: 0.6; --scene-h: 124px; --base: 30px; --tk: 1px; --step: 10px; height: 300px; }
+  .mast-tag { left: 0; right: 0; top: 13%; transform: none; text-align: center; font-size: 0.8rem; }
+  .mast-tag br { display: none; }
+  .mast-tag::before { margin-inline: auto; }
+  .nameplate { top: 37%; font-size: clamp(2.9rem, 13.5vw, 5rem); }
+}
+
+/* On paper the sky and the dawn are put away and the scale stays, in the deepened ion. */
+:root[data-theme="paper"] .pts-up, :root[data-theme="paper"] .pts-streak, :root[data-theme="paper"] .pts-dn i, :root[data-theme="paper"] .pts-scale::before { display: none; }
+:root[data-theme="paper"] .pts-dn { background: none; }
+:root[data-theme="paper"] .site-footer { background: var(--field-0); }
+:root[data-theme="paper"] .pts-end { box-shadow: none; }
+
 /* Footer */
 
-.site-footer { position: relative; background: var(--field-0); overflow: hidden; }
-.site-footer .horizon { opacity: 0.8; }
+.site-footer {
+  --end: 0.817; --base: 30px; --u: 1.15px; --tk: 1px; --step: 11px;
+  position: relative;
+  background: linear-gradient(180deg, var(--field-0) 0%, var(--field) 55%, var(--sky-1) 100%);
+  overflow: hidden;
+}
+.site-footer .pts .g-sky { display: none; }
 .site-footer::before {
   content: "";
   position: absolute;
@@ -638,7 +796,7 @@ em { font-style: italic; }
   gap: 1.4rem 2rem;
   align-items: start;
   position: relative;
-  padding-block: 2.6rem 5.5rem;
+  padding-block: 2.6rem calc(var(--base) + 3.4rem);
   color: var(--slate);
   font-size: 0.95rem;
 }
@@ -647,14 +805,13 @@ em { font-style: italic; }
 .site-footer .colophon p + p { margin-top: 0.4em; }
 .site-footer nav { display: grid; gap: 0.45rem; text-align: left; }
 .site-footer nav a { color: var(--ink); text-decoration: none; font-family: var(--caps); letter-spacing: 0.06em; }
-.site-footer nav a:hover { color: var(--gold-hot); }
+.site-footer nav a:hover { color: var(--ion-hot); }
 
 /* Responsive */
 
 @media (max-width: 760px) {
   body { font-size: 1rem; }
-  .hero .wrap { padding-block: 2.8rem 3rem; gap: 1.6rem; }
-  .hero-mark .mark { width: min(11rem, 50vw); }
+  .hero .wrap { padding-top: 2.6rem; }
   .lede { font-size: 1.15rem; }
   .facts { grid-template-columns: minmax(0, 1fr); }
   .site-footer .wrap { grid-template-columns: minmax(0, 1fr); }
@@ -674,7 +831,7 @@ em { font-style: italic; }
 @media print {
   html { font-size: 11.5pt; }
   body { background: #fff; color: #111; display: block; }
-  .site-header, .site-footer, .hero canvas, .hero::before, .horizon, .rail, .essay-foot, .actions, .contact button, .theme-toggle, .progress, body::before { display: none !important; }
+  .site-header, .site-footer, .hero canvas, .hero::before, .pts, .glint, .masthead, .rail, .essay-foot, .actions, .contact button, .theme-toggle, .progress, body::before { display: none !important; }
   .hero { background: none; border: 0; }
   .section { display: block; }
   .prose p { text-align: left; hyphens: manual; }

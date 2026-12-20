@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the Visionary Systems static site into dist/ and an artifact variant into artifact/."""
-import os, re, shutil, html
+import os, re, shutil, html, math
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
@@ -16,6 +16,7 @@ BETA_URL = "https://research.sc/participant/login/dynamic/3AC727A6-CAA0-4049-977
 REDDIT_PROFILE = "https://www.reddit.com/user/VisionarySystems/"
 SUBREDDIT = "https://www.reddit.com/r/TheVisionary/"
 EMAIL = "morgan@visionarysystems.io"
+SUBSTACK = ""   # the publication's address on Substack, no trailing slash; empty shows the Reddit and contact text instead
 
 def series_no(i):
     """Label for a Calibration Series piece. The series counts up with no stated total and ends at launch."""
@@ -57,13 +58,69 @@ def observer(suffix, with_mark=True, cls="observer"):
 <path d="M 190 160 L 272 77" stroke="var(--mark-gold, var(--gold))" stroke-width="9" stroke-linecap="round"/>
 </svg></figure>'''
 
-def horizon():
-    """The planetary curve from the banner, drawn under the hero."""
-    return '''<svg class="horizon" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-<defs><linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CE1FF" stop-opacity="0.11"/><stop offset="1" stop-color="#5CE1FF" stop-opacity="0"/></linearGradient></defs>
-<path d="M0 80 L0 58 Q 500 -34 1000 58 L1000 80 Z" fill="url(#hz)"/>
-<path d="M0 58 Q 500 -34 1000 58" fill="none" stroke="#5CE1FF" stroke-opacity="0.38" stroke-width="1" vector-effect="non-scaling-stroke"/>
-</svg>'''
+def _halo(uid, color, peak, n=10):
+    """A radial gradient that falls off smoothly to nothing, so a glow has no visible edge (the banner's glow)."""
+    stops = "".join(f'<stop offset="{i / n:.2f}" stop-color="{color}" stop-opacity="{peak * math.cos(math.pi * i / (2 * n)) ** 2:.3f}"/>'
+                    for i in range(n + 1))
+    return f'<radialGradient id="{uid}">{stops}</radialGradient>'
+
+def scene(suffix, spark=False, cls="", far=False):
+    """The observer standing past the end of the scale, with the mark in the sky on the telescope's line of sight:
+    the figure from the r/TheVisionary banner. Kit coordinates: feet on y = 212, the scale's last tick at x = 56,
+    the telescope's upper end at (272, 77).
+
+    The banner's mark sits 55 units along the tube's line (the "near" mark). With far=True the drawing also carries a
+    larger mark 170 units along that line, joined to the telescope by a dotted line of sight; the stylesheet shows
+    the far one where there is sky to fill (the home hero on wide screens) and the near one everywhere else."""
+    tx, ty, ux, uy = 272.0, 77.0, 0.7028, -0.7114          # the tube's upper end and its direction
+    orbit = "M 144 100 A 44 44 0 1 1 56 100 A 44 44 0 1 1 144 100"
+
+    def a_mark(key, dist, ms, halo_r, peak, group_cls):
+        mx, my = tx + ux * dist, ty + uy * dist
+        uid = "sc" + suffix + key
+        sp = (f'<g mask="url(#gm-{uid})">'
+              + "".join(f'<circle class="spark" r="{r}" fill="var(--gold-hot)" fill-opacity="{o}"><animateMotion dur="7.5s" begin="{b}s" repeatCount="indefinite" path="{orbit}"/></circle>'
+                        for r, o, b in [(2.0, 0.25, -0.5), (2.8, 0.5, -0.25), (4.0, 1, 0)])
+              + "</g>") if spark else ""
+        sight = ""
+        if key == "f":      # the line of sight: dots from the eyepiece end to just short of the mark
+            x0, y0 = tx + ux * 18, ty + uy * 18
+            x1, y1 = mx - ux * (100 * ms + 16), my - uy * (100 * ms + 16)
+            sight = f'<path class="sight" d="M {x0:.1f} {y0:.1f} L {x1:.1f} {y1:.1f}" stroke="var(--ion)" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="0.1 8.6"/>'
+        return (f'<g class="{group_cls}"><defs>{_halo("sh-" + uid, "#FFB830", peak)}</defs>'
+                f'<circle class="scene-halo" cx="{mx:.1f}" cy="{my:.1f}" r="{halo_r}" fill="url(#sh-{uid})"/>{sight}'
+                f'<g class="mark scene-mark" transform="translate({mx - 100 * ms:.2f} {my - 100 * ms:.2f}) scale({ms})">{mark_body(uid)}{sp}</g></g>')
+
+    marks = a_mark("n", 55, 0.405, 80, 0.36, "near") + (a_mark("f", 186, 0.90, 205, 0.30, "far") if far else "")
+    return f'''<figure class="scene {cls}" aria-hidden="true"><svg viewBox="0 -50 400 262" fill="none" focusable="false">
+<path d="M 92 212 L 92 158 Q 92 122 126 122 Q 160 122 160 158 L 160 212 Z" fill="var(--figure)" stroke="var(--star)" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="126" cy="96" r="25" fill="var(--figure)" stroke="var(--star)" stroke-width="5"/>
+<path d="M 231 118 L 214 212 M 231 118 L 258 212" stroke="var(--mark-gold, var(--gold))" stroke-width="6" stroke-linecap="round"/>
+<path d="M 190 160 L 272 77" stroke="var(--mark-gold, var(--gold))" stroke-width="9" stroke-linecap="round"/>
+{marks}
+</svg></figure>'''
+
+def pts(cls="", inner=""):
+    """Past the Scale, the banner's horizon: an instrument scale that fades in from the left, warms from ion to gold
+    and stops at a gold tick, with a dawn where it stops and only a dotted line past it. Drawn in CSS (.pts in the
+    stylesheet) so it holds at any width. `inner` is whatever stands on the horizon, normally scene()."""
+    return (f'<div class="pts {cls}" aria-hidden="true">'
+            '<div class="pts-up"><i class="g-ion"></i><i class="g-sky"></i><i class="g-dawn"></i><i class="g-core"></i></div>'
+            '<div class="pts-dn"><i class="g-ion"></i><i class="g-dawn"></i></div>'
+            '<i class="pts-streak"></i><div class="pts-scale"><i></i></div><i class="pts-end"></i><div class="pts-dots"><i></i></div>'
+            f'{inner}</div>')
+
+def glints(spots):
+    """A few bright stars with a four-point flare, as on the banner. Each spot is (left %, top %, size in px, color, where):
+    color is "ion" or "gold"; where is "wide" (hidden on phones, where it would land on the text), "small" (phones only) or "" (always)."""
+    return "".join(f'<i class="glint glint-{c} {w}" style="left:{x}%;top:{y}%;--s:{sz}px" aria-hidden="true"></i>' for x, y, sz, c, w in spots)
+
+HERO_GLINTS = [(86, 13, 2.6, "ion", "wide"), (97.2, 63, 2.1, "ion", "wide"), (77.5, 27, 1.8, "gold", "wide"), (93.5, 7, 1.8, "ion", "wide"),
+               (56, 15, 2.1, "ion", "wide"), (5.5, 16, 2.2, "ion", "wide"), (44, 71, 1.5, "ion", "wide"),
+               (8, 74, 1.8, "ion", "small"), (93, 70, 2.0, "ion", "small"), (57, 66, 1.4, "gold", "small"), (30, 80, 1.3, "ion", "small")]
+MAST_GLINTS = [(87, 16, 2.2, "ion", "wide"), (97.3, 52, 1.9, "ion", "wide"), (79, 34, 1.6, "gold", "wide"), (94.2, 10, 1.6, "ion", "wide"),
+               (72.5, 18, 1.8, "ion", "wide"), (5.5, 19, 1.9, "ion", "wide"), (11, 62, 1.4, "ion", "wide"),
+               (6, 9, 1.6, "ion", "small"), (93, 30, 1.7, "ion", "small"), (88, 8, 1.3, "gold", "small"), (11, 58, 1.4, "ion", "small"), (40, 66, 1.2, "ion", "small")]
 
 def profile_figure(short=False):
     """An illustrative profile: five coordinates, three tier rings, an uncertainty band. No real taker's data."""
@@ -130,7 +187,7 @@ def header(current, prefix):
 </div></header>'''
 
 def footer(prefix):
-    return f'''<footer class="site-footer">{horizon()}<div class="wrap">
+    return f'''<footer class="site-footer">{pts("pts-foot")}<div class="wrap">
 <div>
 <a class="lockup" href="{prefix}index.html" aria-label="Visionary Systems home">{mark("f")}<span class="wordmark">Visionary <span>Systems</span></span></a>
 <div class="colophon">
@@ -196,7 +253,8 @@ SCRIPT = r'''<script>
       c.width = Math.floor(W * dpr); c.height = Math.floor(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // The sky turns around the mark, so the stars are laid out in a disc around it that covers the canvas at every angle.
-      var m = document.querySelector(".hero-mark .mark"), mr = m && m.getBoundingClientRect();
+      var ms = document.querySelectorAll(".hero-mark .mark"), mr = null;
+      for (var q0 = 0; q0 < ms.length; q0++) { var bb = ms[q0].getBoundingClientRect(); if (bb.width) { mr = bb; break; } }
       pivot = mr ? { x: mr.left + mr.width / 2 - r.left, y: mr.top + mr.height / 2 - r.top } : { x: W * 0.72, y: H * 0.5 };
       var far = 0, cs = [[0, 0], [W, 0], [0, H], [W, H]];
       for (var q = 0; q < 4; q++) far = Math.max(far, Math.hypot(cs[q][0] - pivot.x, cs[q][1] - pivot.y));
@@ -204,11 +262,12 @@ SCRIPT = r'''<script>
       stars = [];
       for (var i = 0; i < n; i++) {
         var roll = rnd(), rad = far * Math.sqrt(rnd()), th = rnd() * 6.283, s = 0.5 + rnd() * 1.2, a = 0.10 + rnd() * 0.40;
-        var col = roll > 0.95 ? "255,184,48" : roll > 0.85 ? "92,225,255" : "238,242,255";
-        if (roll > 0.85) a = 0.75;
+        var col = roll > 0.95 ? "255,184,48" : roll > 0.78 ? "92,225,255" : "238,242,255";
+        if (roll > 0.78) a = 0.75;
         stars.push({ x: rad * Math.cos(th), y: rad * Math.sin(th), s: s, c: col, a: a, tw: rnd() < 0.4, ph: rnd() * 6.283, rate: 0.8 + rnd() * 1.8 });
       }
-      pts = [[0.06, 0.28], [0.11, 0.42], [0.16, 0.36], [0.2, 0.55], [0.17, 0.72]].map(function (p) { return [p[0] * W - pivot.x, p[1] * H - pivot.y]; });
+      pts = (W >= 1000 ? [[0.49, 0.15], [0.545, 0.29], [0.6, 0.2], [0.655, 0.36], [0.705, 0.25]] : [[0.06, 0.28], [0.11, 0.42], [0.16, 0.36], [0.2, 0.55], [0.17, 0.72]]).map(function (p) { return [p[0] * W - pivot.x, p[1] * H - pivot.y]; });
+      if (c.hasAttribute("data-plain")) pts = [];
       return true;
     }
     function draw(t) {
@@ -222,10 +281,10 @@ SCRIPT = r'''<script>
         ctx.beginPath(); ctx.arc(st.x, st.y, sz, 0, 6.283);
         ctx.fillStyle = "rgba(" + st.c + "," + a.toFixed(3) + ")"; ctx.fill();
       }
-      ctx.strokeStyle = "rgba(92,225,255,0.26)"; ctx.lineWidth = 0.7; ctx.beginPath();
+      ctx.strokeStyle = "rgba(92,225,255,0.34)"; ctx.lineWidth = 0.8; ctx.beginPath();
       for (var j = 0; j < pts.length; j++) { if (j === 0) ctx.moveTo(pts[j][0], pts[j][1]); else ctx.lineTo(pts[j][0], pts[j][1]); }
       ctx.stroke();
-      for (var k = 0; k < pts.length; k++) { ctx.beginPath(); ctx.arc(pts[k][0], pts[k][1], k === 2 ? 1.8 : 1.3, 0, 6.283); ctx.fillStyle = k === 2 ? "rgba(255,184,48,0.75)" : k === 4 ? "rgba(92,225,255,0.7)" : "rgba(238,242,255,0.6)"; ctx.fill(); }
+      for (var k = 0; k < pts.length; k++) { ctx.beginPath(); ctx.arc(pts[k][0], pts[k][1], k === 2 ? 2.2 : 1.7, 0, 6.283); ctx.fillStyle = k === 2 ? "rgba(255,184,48,0.85)" : k === 4 ? "rgba(92,225,255,0.85)" : "rgba(238,242,255,0.75)"; ctx.fill(); }
       ctx.restore();
     }
     var visible = true, running = false, last = 0;
@@ -336,14 +395,27 @@ def rail(h2, kicker=None):
 
 def page_head(eyebrow, h1, lede="", aside=""):
     l = f'\n<p class="lede">{lede}</p>' if lede else ""
-    return f'<div class="wrap page-head">\n<div><p class="eyebrow">{eyebrow}</p>\n<h1>{h1}</h1>{l}</div>\n{aside}\n</div>'
+    return f'<div class="wrap page-head">\n<div><p class="eyebrow">{eyebrow}</p>\n<h1>{h1}</h1>{l}</div>\n{aside}\n</div>\n{pts("pts-rule")}'
 
 def subscribe_block():
+    if SUBSTACK:
+        return f'''<div class="subscribe">
+<p>The Visionary is coming in 2027. Leave your email and each piece comes to you as it is published, beginning with the rest of The Calibration Series.</p>
+<div class="actions"><a class="button button-primary" href="{SUBSTACK}/subscribe" rel="noopener">Get it by email</a></div>
+<p class="note">The list is free and runs on Substack, and every email carries a link to leave it. Every piece is also posted to <a href="{SUBREDDIT}" rel="noopener">r/TheVisionary</a>.</p>
+</div>'''
     return f'''<div class="subscribe">
 <p>The Visionary is coming in 2027. The simplest way to hear about the first issue is to join <a href="{SUBREDDIT}" rel="noopener">r/TheVisionary</a>, where every piece is posted, or to follow <a href="{REDDIT_PROFILE}" rel="noopener">u/VisionarySystems</a> on Reddit. If you would rather get one email when it goes out, send a note to the address below and you will be added by hand.</p>
 <div class="contact"><code id="issue-email">{EMAIL}</code><button type="button" data-copy="{EMAIL}" data-target="issue-email">Copy</button></div>
 <p class="note">Your address is used for that one note and nothing else.</p>
 </div>'''
+
+def next_by_email():
+    """At the foot of an essay: the next piece by email, once the publication's address is set."""
+    if not SUBSTACK:
+        return ""
+    return f'''
+<p class="by-email"><a class="button button-primary" href="{SUBSTACK}/subscribe" rel="noopener">Get the next piece by email</a><span class="note">It is free, and every email carries a link to leave the list.</span></p>'''
 
 def essay_list(prefix):
     items = ""
@@ -420,7 +492,8 @@ def tiermap():
 def index_page(prefix=""):
     body = f'''<section class="hero">
 <canvas id="field" aria-hidden="true"></canvas>
-{horizon()}
+{glints(HERO_GLINTS)}
+{pts("pts-hero", scene("hero", spark=True, cls="hero-mark", far=True))}
 <div class="wrap">
 <div class="hero-text">
 <h1>What tests can and can't tell you.</h1>
@@ -430,7 +503,6 @@ def index_page(prefix=""):
 <a class="button button-ghost" href="{prefix}visionary.html#subscribe">Get the first issue</a>
 </div>
 </div>
-<div class="hero-mark">{mark("hero", spark=True)}</div>
 </div>
 </section>
 
@@ -524,10 +596,21 @@ def scan_page(prefix=""):
     return page("The Visionary Psychometric Scan", body, "scan", prefix,
                 "An untimed, adaptive reasoning battery for the high range, in beta calibration. What it measures, how it is built, and how to take the Beta.", "scan.html")
 
+def masthead():
+    """The publication's nameplate, set as the r/TheVisionary banner: the tagline, the name, and the observer past the scale."""
+    return f'''<header class="masthead">
+<canvas id="field" data-plain aria-hidden="true"></canvas>
+{glints(MAST_GLINTS)}
+{pts("pts-mast", scene("mast", cls="hero-mark"))}
+<p class="mast-tag">A publication <br>on psychometrics</p>
+<h1 class="nameplate">The Visiona<span>r</span>y</h1>
+</header>'''
+
 def visionary_page(prefix=""):
-    body = f'''<section class="band band-page">
-{page_head("The publication", "The Visionary", "A publication on psychometrics, written from inside an instrument's calibration.", observer("pub"))}
+    body = f'''{masthead()}
+<section class="band band-page band-mast">
 {section('<p class="kicker">Coming in 2027</p>', '''<div class="prose">
+<p class="lede">A publication on psychometrics, written from inside an instrument's calibration.</p>
 <p>Most writing about intelligence testing is written by people who have never had to norm anything. The Visionary is written by someone who is in the middle of it, with the dropout tables and the item statistics on the desk. It covers what tests can and can't tell you, which parts of the field's orthodoxy survive contact with data, and what the Scan's own calibration turns up as it goes.</p>
 <p>The Visionary is coming in 2027. The Calibration Series is its precursor: a series of pieces about building and calibrating the Scan, posted first on r/cognitiveTesting, where the arguments get tested in the comments, and archived here. The series runs until launch, and the launch builds on it.</p>
 <p>Visionaries are those who care to look through the instrument, to see beyond.</p>
@@ -605,7 +688,7 @@ def essay_page(e, index):
 </div>
 <footer class="essay-foot">
 {section("", f'''<div class="prose">
-<p>Part of <a href="{prefix}visionary.html">The Visionary</a>. The instrument discussed here is the <a href="{prefix}scan.html">Visionary Psychometric Scan</a>, in beta calibration.</p>
+<p>Part of <a href="{prefix}visionary.html">The Visionary</a>. The instrument discussed here is the <a href="{prefix}scan.html">Visionary Psychometric Scan</a>, in beta calibration.</p>{next_by_email()}
 </div>''')}
 </footer>
 </article>'''

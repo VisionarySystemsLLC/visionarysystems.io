@@ -71,7 +71,12 @@ def constellation(w, h, pts, seed_color=STAR):
 
 
 def horizon(height):
-    return build.horizon().replace('class="horizon"', f'class="horizon" style="height:{height}px"')
+    """The planetary curve under the link-preview cards and the profile banner (the site itself now uses the scale)."""
+    return f'''<svg class="horizon" style="height:{height}px" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<defs><linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CE1FF" stop-opacity="0.11"/><stop offset="1" stop-color="#5CE1FF" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 80 L0 58 Q 500 -34 1000 58 L1000 80 Z" fill="url(#hz)"/>
+<path d="M0 58 Q 500 -34 1000 58" fill="none" stroke="#5CE1FF" stroke-opacity="0.38" stroke-width="1" vector-effect="non-scaling-stroke"/>
+</svg>'''
 
 
 def lockup(mark_px, text_px, suffix):
