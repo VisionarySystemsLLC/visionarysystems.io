@@ -20,7 +20,7 @@ BETA_URL = "https://research.sc/participant/login/dynamic/3AC727A6-CAA0-4049-977
 REDDIT_PROFILE = "https://www.reddit.com/user/VisionarySystems/"
 SUBREDDIT = "https://www.reddit.com/r/TheVisionary/"
 EMAIL = "morgan@visionarysystems.io"
-SUBSTACK = "https://visionarysystems.substack.com"   # the publication's address on Substack, no trailing slash; empty shows the Reddit and contact text instead
+SUBSTACK = "https://read.visionarysystems.io"   # the publication's address (its custom domain on Substack; visionarysystems.substack.com forwards here), no trailing slash; empty shows the Reddit and contact text instead
 
 def series_no(i):
     """Label for a Calibration Series piece. The series counts up with no stated total and ends at launch."""
