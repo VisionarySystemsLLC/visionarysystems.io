@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Renders the link-preview images and the Reddit assets with the site's own fonts and mark.
 
-    python3 tools/og.py            # essays + site card into src/assets/og and src/assets, Reddit assets into brand/
+    python3 tools/og.py            # essays + site card into src/assets/og and src/assets, Reddit assets into brand/,
+                                   # the Substack wordmark and welcome plate into src/assets/substack
 
 Needs Playwright with Chromium. Each image is an HTML page screenshotted at its exact size, so the type is
 the self-hosted Spectral and the mark is the same SVG the site uses. Run it again whenever an essay is added;
@@ -17,6 +18,7 @@ import build  # noqa: E402
 PORT = 8766
 OG_DIR = os.path.join(ROOT, "src", "assets", "og")
 BRAND_DIR = os.path.join(ROOT, "brand")
+SUBSTACK_DIR = os.path.join(ROOT, "src", "assets", "substack")
 
 NAVY, NAVY_0, NAVY_2 = "#0A1628", "#0A1020", "#132340"
 GOLD, GOLD_HOT, ION, STAR, SLATE = "#FFB830", "#FFCB5C", "#5CE1FF", "#EEF2FF", "#8B9AAD"
@@ -328,6 +330,116 @@ body {{ width: {w * SUB_SCALE}px; height: {h * SUB_SCALE}px; }}
 </style></head><body>{markup}</body></html>"""
 
 
+# ---- Substack (read.visionarysystems.io) ---------------------------------------------------------------------------
+# Two images for the publication's pages on Substack, both in the banner's terms. They are published with the site
+# (src/assets/substack/) because Substack's editor takes them from there.
+
+NAMEPLATE = 'The Visiona<span style="letter-spacing: 0.05em">r</span>y'   # the r's flag meets the y's serif, so that pair is opened by hand
+
+
+def substack_wordmark(w=2688, h=512):
+    """The nameplate alone on a clear ground. Substack shows it in the header in place of the publication's name."""
+    fs = round(h * 0.72)
+    top = round(h / 2 - 0.57 * fs)      # the letters run from 0.10 em to 1.04 em down a 1 em line, so their middle sits at 0.57 em
+    return f"""<!doctype html><html><head><meta charset="utf-8"><base href="http://127.0.0.1:{PORT}/"><style>{CSS}
+html, body {{ background: transparent; }}
+body {{ width: {w}px; height: {h}px; }}
+h1 {{ position: absolute; left: 0; top: {top}px; width: 100%; margin: 0; text-align: center; white-space: nowrap; font-weight: 300;
+     font-size: {fs}px; line-height: 1; letter-spacing: -0.01em; color: {STAR}; text-shadow: 0 0 {round(fs * 0.11)}px rgba(92,225,255,0.30); }}
+</style></head><body><h1>{NAMEPLATE}</h1></body></html>"""
+
+
+def substack_welcome():
+    """The plate on the publication's welcome page: the nameplate over the banner's scene, "Past the Scale". Every edge
+    fades to the page's navy, so the plate has no frame when the welcome page's ground is set to the same navy."""
+    S, W, H, uid = 2, 800, 450, "sw"
+    f = 1.9                              # the scene's size against the subreddit banner
+    base, x_end, step = 360.0, 486.0, 12.6
+    k = 0.42 * f
+    fx0, fy0 = x_end + 26 - 92 * k, base - 212 * k
+    tube = (fx0 + 272 * k, fy0 + 77 * k)
+    mk = (tube[0] + 0.7028 * 23 * f, tube[1] - 0.7114 * 23 * f)
+    halo_r = 33 * f
+    fs, name_cx, name_base = 88, W / 2, 142.0
+    name_top, name_w = name_base - 0.80 * fs, 6.08 * fs
+    keep_clear = [(name_cx - name_w / 2 - 14, name_base - 0.75 * fs - 14, name_cx + name_w / 2 + 14, name_base + 0.24 * fs + 8),
+                  (fx0 + 32 * f, fy0 + 26 * f, fx0 + 122 * f, base), (mk[0] - 13 * f, mk[1] - 18 * f, mk[0] + 13 * f, mk[1] + 18 * f)]
+
+    defs = (f'<linearGradient id="sky-{uid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{H}">'
+            f'<stop offset="0" stop-color="{NAVY}"/><stop offset="{base / H * 0.55:.3f}" stop-color="{NAVY}"/><stop offset="{base / H:.4f}" stop-color="#0E1F3A"/>'
+            f'<stop offset="{base / H + 0.001:.4f}" stop-color="#080F1E"/><stop offset="1" stop-color="#070D1B"/></linearGradient>'
+            + _glow(f"ion-{uid}", ION, 0.21) + _glow(f"ionlow-{uid}", ION, 0.19) + _glow(f"dawn-{uid}", ORANGE, 0.72) + _glow(f"core-{uid}", GOLD_HOT, 0.78)
+            + _glow(f"halo-{uid}", GOLD, 0.36) + _glow(f"gl-{uid}", ION_HOT, 0.5) + _glow(f"gw-{uid}", GOLD_HOT, 0.5)
+            + f'<clipPath id="up-{uid}"><rect x="0" y="0" width="{W}" height="{_n(base)}"/></clipPath>'
+            f'<clipPath id="dn-{uid}"><rect x="0" y="{_n(base)}" width="{W}" height="{_n(H - base)}"/></clipPath>'
+            f'<linearGradient id="sp-{uid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{x_end}" y2="0">'
+            f'<stop offset="0" stop-color="{ION}" stop-opacity="0"/><stop offset="0.28" stop-color="{ION}" stop-opacity="0.75"/>'
+            f'<stop offset="0.86" stop-color="{ION}" stop-opacity="0.95"/><stop offset="1" stop-color="{GOLD_HOT}" stop-opacity="1"/></linearGradient>'
+            f'<linearGradient id="streak-{uid}" gradientUnits="userSpaceOnUse" x1="{_n(x_end - 200)}" y1="0" x2="{_n(x_end + 200)}" y2="0">'
+            f'<stop offset="0" stop-color="{GOLD_HOT}" stop-opacity="0"/><stop offset="0.5" stop-color="{GOLD_HOT}" stop-opacity="0.9"/><stop offset="1" stop-color="{GOLD_HOT}" stop-opacity="0"/></linearGradient>'
+            f'<filter id="blur-{uid}" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="2.4"/></filter>')
+    light = (f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#sky-{uid})"/>'
+             f'<g clip-path="url(#up-{uid})">'
+             f'<ellipse cx="{_n(x_end * 0.5)}" cy="{_n(base)}" rx="{_n(x_end * 0.62)}" ry="{_n(27 * f)}" fill="url(#ionlow-{uid})"/>'
+             f'<ellipse cx="{_n(x_end + 70)}" cy="{_n(base - 46 * f)}" rx="330" ry="{_n(92 * f)}" fill="url(#ion-{uid})"/>'
+             f'<ellipse cx="{_n(x_end)}" cy="{_n(base + 3)}" rx="270" ry="{_n(40 * f)}" fill="url(#dawn-{uid})"/>'
+             f'<ellipse cx="{_n(x_end)}" cy="{_n(base + 1.5)}" rx="140" ry="{_n(15 * f)}" fill="url(#core-{uid})"/></g>'
+             f'<g clip-path="url(#dn-{uid})" opacity="0.55">'
+             f'<ellipse cx="{_n(x_end * 0.5)}" cy="{_n(base)}" rx="{_n(x_end * 0.62)}" ry="{_n(13 * f)}" fill="url(#ionlow-{uid})"/>'
+             f'<ellipse cx="{_n(x_end)}" cy="{_n(base)}" rx="260" ry="{_n(20 * f)}" fill="url(#dawn-{uid})"/></g>'
+             f'<path d="M {_n(x_end - 200)} {_n(base)} H {_n(x_end + 200)}" stroke="url(#streak-{uid})" stroke-width="4.6" filter="url(#blur-{uid})" fill="none"/>')
+
+    measured = _starfield(W, 1618, 520, lambda x, y: 0.5 if x < x_end - 120 else 0.0, keep_clear, base - 26)
+    beyond = _starfield(W, 2718, 1500, lambda x, y: min(1.0, max(0.0, (x - (x_end - 150)) / 170)) * (1.0 if y < base - 30 else 0.35), keep_clear, base - 6)
+    bright = [(W - 96, 62, 1.9, ION_HOT, "gl"), (W - 44, 196, 1.5, ION_HOT, "gl"), (W - 196, 250, 1.3, GOLD_HOT, "gw"), (x_end + 40, 214, 1.4, ION_HOT, "gl"),
+              (74, 64, 1.6, ION_HOT, "gl"), (150, 236, 1.1, ION_HOT, "gl"), (330, 204, 1.0, ION_HOT, "gl"), (W - 250, 30, 1.2, ION_HOT, "gl")]
+    sky = measured + beyond + "".join(_glint(x, y, s, c, f"{g}-{uid}") for x, y, s, c, g in bright)
+
+    ticks = []
+    for v in range(100, 160):
+        x = x_end - (160 - v) * step
+        if x < 4:
+            continue
+        warm = max(0.0, min(1.0, (v - 150) / 9))
+        col = _mix(ION, GOLD_HOT, warm * warm * (3 - 2 * warm))
+        hgt, op = (20, 1.0) if v % 10 == 0 else (13, 0.78) if v % 5 == 0 else (7.5, 0.5)
+        fade = max(0.0, min(1.0, (x - 30) / 150))
+        ticks.append(f'<path d="M {_n(x)} {_n(base)} V {_n(base - hgt)}" stroke="{col}" stroke-opacity="{_n(op * fade)}" stroke-width="1.5"/>')
+    scale = (f'<path d="M 0 {_n(base)} H {_n(x_end)}" stroke="url(#sp-{uid})" stroke-width="7" opacity="0.5" filter="url(#blur-{uid})" fill="none"/>'
+             f'<path d="M 0 {_n(base)} H {_n(x_end)}" stroke="url(#sp-{uid})" stroke-width="1.7" fill="none"/>'
+             + "".join(ticks)
+             + f'<path d="M {_n(x_end)} {_n(base + 0.5)} V {_n(base - 31)}" stroke="{GOLD_HOT}" stroke-width="7" opacity="0.55" filter="url(#blur-{uid})" stroke-linecap="round"/>'
+             f'<path d="M {_n(x_end)} {_n(base + 0.5)} V {_n(base - 31)}" stroke="{GOLD_HOT}" stroke-width="3" stroke-linecap="round"/>')
+    dots, n = [], 26
+    for i in range(n):
+        x = x_end + 13 + i * 11.2
+        if x > W - 30:
+            break
+        dots.append(f'<circle cx="{_n(x)}" cy="{_n(base)}" r="{_n(1.5 - 0.5 * i / n)}" fill="{_mix(GOLD_HOT, ION_HOT, min(1.0, i / 12))}" fill-opacity="{_n(0.95 * (1 - i / n) ** 0.8)}"/>')
+
+    figure = (f'<g transform="translate({_n(fx0)} {_n(fy0)}) scale({_n(k)})">'
+              f'<path d="M 92 212 L 92 158 Q 92 122 126 122 Q 160 122 160 158 L 160 212 Z" fill="#0B1528" stroke="{STAR}" stroke-width="5" stroke-linejoin="round"/>'
+              f'<circle cx="126" cy="96" r="25" fill="#0B1528" stroke="{STAR}" stroke-width="5"/>'
+              f'<path d="M 231 118 L 214 212 M 231 118 L 258 212" stroke="{GOLD}" stroke-width="6" stroke-linecap="round" fill="none"/>'
+              f'<path d="M 190 160 L 272 77" stroke="{GOLD}" stroke-width="9" stroke-linecap="round" fill="none"/></g>')
+    mark = build.mark_body(uid).replace("var(--star)", STAR).replace("var(--mark-gold, var(--gold))", GOLD)
+    ms = 0.17 * f
+    mark = f'<g transform="translate({_n(mk[0] - 100 * ms)} {_n(mk[1] - 100 * ms)}) scale({_n(ms)})">{mark}</g>'
+
+    svg = (f'<svg aria-hidden="true" viewBox="0 0 {W} {H}" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block">'
+           f"<defs>{defs}</defs>" + light + sky + scale + "".join(dots)
+           + f'<circle cx="{_n(mk[0])}" cy="{_n(mk[1])}" r="{_n(halo_r)}" fill="url(#halo-{uid})"/>' + figure + mark + "</svg>")
+    name = (f'<h1 style="position: absolute; left: {_n((name_cx - W / 2) * S)}px; top: {_n(name_top * S)}px; width: 100%; margin: 0; text-align: center; white-space: nowrap; '
+            f'font-weight: 300; font-size: {fs * S}px; line-height: 1; letter-spacing: -0.01em; color: {STAR}; text-shadow: 0 0 {14 * S}px rgba(92,225,255,0.30)">{NAMEPLATE}</h1>')
+    # Each edge fades to the page's navy.
+    edge = "".join(f'<div style="position: absolute; {pos}; background: linear-gradient({d}, {NAVY}, rgba(10,22,40,0))"></div>'
+                   for pos, d in ((f"left: 0; top: 0; width: 100%; height: {34 * S}px", "to bottom"), (f"left: 0; bottom: 0; width: 100%; height: {58 * S}px", "to top"),
+                                  (f"left: 0; top: 0; height: 100%; width: {56 * S}px", "to right"), (f"right: 0; top: 0; height: 100%; width: {56 * S}px", "to left")))
+    return f"""<!doctype html><html><head><meta charset="utf-8"><base href="http://127.0.0.1:{PORT}/"><style>{CSS}
+body {{ width: {W * S}px; height: {H * S}px; }}
+</style></head><body><div style="position: relative; width: {W * S}px; height: {H * S}px; overflow: hidden; background: {NAVY}">{svg}{name}{edge}</div></body></html>"""
+
+
 FIT = """async () => {
   await document.fonts.ready;
   const t = document.getElementById('title');
@@ -339,7 +451,7 @@ FIT = """async () => {
 TMP = os.path.join(ROOT, "tools", ".og-tmp")   # served alongside the fonts so they load same-origin
 
 
-async def render(page, html_str, w, h, out):
+async def render(page, html_str, w, h, out, clear=False):
     os.makedirs(TMP, exist_ok=True)
     name = os.path.basename(out).replace(".png", ".html")
     with open(os.path.join(TMP, name), "w", encoding="utf-8") as f:
@@ -348,7 +460,7 @@ async def render(page, html_str, w, h, out):
     await page.goto(f"http://127.0.0.1:{PORT}/tools/.og-tmp/{name}", wait_until="load")
     await page.evaluate(FIT)
     await page.wait_for_timeout(150)
-    await page.screenshot(path=out, clip={"x": 0, "y": 0, "width": w, "height": h})
+    await page.screenshot(path=out, clip={"x": 0, "y": 0, "width": w, "height": h}, omit_background=clear)
     print("wrote", os.path.relpath(out, ROOT))
 
 
@@ -373,6 +485,9 @@ async def main():
             await render(page, reddit_avatar(), 512, 512, os.path.join(BRAND_DIR, "reddit-avatar-512.png"))
             await render(page, subreddit_banner(), 2144, 256, os.path.join(BRAND_DIR, "subreddit-banner-desktop-2144x256.png"))
             await render(page, subreddit_banner(mobile=True), 2160, 256, os.path.join(BRAND_DIR, "subreddit-banner-mobile-2160x256.png"))
+            os.makedirs(SUBSTACK_DIR, exist_ok=True)
+            await render(page, substack_wordmark(), 2688, 512, os.path.join(SUBSTACK_DIR, "wordmark-2688x512.png"), clear=True)
+            await render(page, substack_welcome(), 1600, 900, os.path.join(SUBSTACK_DIR, "welcome-1600x900.png"))
             await b.close()
     finally:
         server.terminate()
