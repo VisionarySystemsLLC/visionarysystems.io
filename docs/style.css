@@ -589,6 +589,21 @@ em { font-style: italic; }
   color: var(--gold);
   text-shadow: 0 0 18px var(--glow);
 }
+/* A dated correction, under the paragraph it amends: a gold rule at the left, a step smaller than the essay. */
+.essay-body .prose .correction {
+  border-left: 2px solid var(--gold);
+  padding: 0.15em 0 0.15em 1.15em;
+  font-size: 0.86em;
+  line-height: 1.62;
+  color: var(--ink);
+}
+.correction .when {
+  font-family: var(--caps);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+  margin-right: 0.35em;
+}
 .essay-foot { border-top: 1px solid var(--line); padding-block: 1.8rem 3.2rem; color: var(--slate); font-size: 0.95rem; }
 .essay-foot .prose { max-width: var(--measure-essay); }
 .essay-foot a { color: var(--gold); }
@@ -856,4 +871,6 @@ em { font-style: italic; }
   .eyebrow, .kicker, .essays .num, .coords dt small { color: #555; }
   .essay-head { border-bottom: 1px solid #999; }
   .essay-body .prose { max-width: none; font-size: 1rem; line-height: 1.5; }
+  .essay-body .prose .correction { border-left-color: #999; color: #111; }
+  .correction .when { color: #000; }
 }

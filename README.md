@@ -34,6 +34,7 @@ The build also writes `docs/404.html` (served for any missing address), `docs/ro
    ```
 
    Inline HTML is fine inside a paragraph, for example a link.
+   A paragraph that opens `Correction, December 21, 2026:` (any date in that form) is set as a dated correction: put it directly under the paragraph it amends and leave that paragraph as it was published.
 3. Run `python3 tools/og.py` to render the piece's link-preview image (needs Playwright with Chromium), then `python3 build.py`, then commit `content/`, `src/assets/og/`, and `docs/` and push to `main`. The page, the archive entry, and the series numbering ("No. 5", "5 published") update themselves.
 
 Or send the posted text and permalink to Claude, which does the same steps and pushes.

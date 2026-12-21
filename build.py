@@ -711,9 +711,19 @@ def series_nav(current_slug, prefix):
         items += f'<li><a href="{prefix}essays/{e["slug"]}.html"{cur}>{html.escape(e["title"])}</a></li>'
     return f'<p class="rail-label">In this series</p><ol class="series-nav">{items}</ol>'
 
+CORRECTION = re.compile(r"(Correction, [A-Z][a-z]+ \d{1,2}, \d{4}): (.+)", re.S)
+
+def para_html(p):
+    # A paragraph that opens "Correction, <date>:" is a dated correction: it sits under the paragraph it amends,
+    # set off from the essay, and the essay's own words above it stay as they were published.
+    m = CORRECTION.fullmatch(p)
+    if m:
+        return f'<p class="correction"><span class="when">{m.group(1)}.</span> {m.group(2)}</p>'
+    return f"<p>{p}</p>"
+
 def essay_page(e, index):
     prefix = "../"
-    paras = "\n".join(f"<p>{p}</p>" for p in e["paras"])
+    paras = "\n".join(para_html(p) for p in e["paras"])
     body = f'''<div class="progress" aria-hidden="true"><span></span></div>
 <article>
 <header class="essay-head"><div class="wrap">
