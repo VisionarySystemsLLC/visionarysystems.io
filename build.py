@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Builds the Visionary Systems static site into dist/ and an artifact variant into artifact/."""
-import os, re, shutil, html, math
+import os, re, shutil, html, math, hashlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "docs")
 ART = os.path.join(ROOT, "artifact")
+
+# The stylesheet's address carries a stamp of its contents, so a page and its styles always arrive as a pair:
+# without it a returning reader can get a new page with the stylesheet their browser kept from the last visit.
+CSS_STAMP = hashlib.sha256(open(os.path.join(SRC, "style.css"), "rb").read()).hexdigest()[:10]
 
 def fonts(prefix):
     return (f'<link rel="preload" as="font" type="font/woff2" crossorigin href="{prefix}assets/fonts/spectral-latin-400-normal.woff2">'
@@ -387,7 +391,7 @@ def page(title, body, current, prefix="", description="", path="index.html", ima
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{SITE}/{image}">
 {fonts(prefix)}
-<link rel="stylesheet" href="{prefix}style.css">'''
+<link rel="stylesheet" href="{prefix}style.css?v={CSS_STAMP}">'''
     return f'''<!doctype html>
 <html lang="en">
 <head>
