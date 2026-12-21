@@ -349,12 +349,18 @@ h1 {{ position: absolute; left: 0; top: {top}px; width: 100%; margin: 0; text-al
 </style></head><body><h1>{NAMEPLATE}</h1></body></html>"""
 
 
-def substack_welcome():
+SCENE = dict(nameplate=False, W=720, H=480, base=372.0, x_end=392.0, f=2.2)   # the scene alone, 3:2
+
+
+def substack_welcome(nameplate=True, W=800, H=450, base=360.0, x_end=486.0, f=1.9):
     """The plate on the publication's welcome page: the nameplate over the banner's scene, "Past the Scale". Every edge
-    fades to the page's navy, so the plate has no frame when the welcome page's ground is set to the same navy."""
-    S, W, H, uid = 2, 800, 450, "sw"
-    f = 1.9                              # the scene's size against the subreddit banner
-    base, x_end, step = 360.0, 486.0, 12.6
+    fades to the page's navy, so the plate has no frame when the welcome page's ground is set to the same navy.
+
+    Without the nameplate it is the scene alone, which serves as a post's thumbnail on the publication's home page,
+    where the header already carries the name."""
+    S, uid = 2, "sw"
+    r = f / 1.9                          # f is the scene's size against the subreddit banner; r scales the plate's own details
+    step = 12.6 * r
     k = 0.42 * f
     fx0, fy0 = x_end + 26 - 92 * k, base - 212 * k
     tube = (fx0 + 272 * k, fy0 + 77 * k)
@@ -362,8 +368,9 @@ def substack_welcome():
     halo_r = 33 * f
     fs, name_cx, name_base = 88, W / 2, 142.0
     name_top, name_w = name_base - 0.80 * fs, 6.08 * fs
-    keep_clear = [(name_cx - name_w / 2 - 14, name_base - 0.75 * fs - 14, name_cx + name_w / 2 + 14, name_base + 0.24 * fs + 8),
-                  (fx0 + 32 * f, fy0 + 26 * f, fx0 + 122 * f, base), (mk[0] - 13 * f, mk[1] - 18 * f, mk[0] + 13 * f, mk[1] + 18 * f)]
+    keep_clear = [(fx0 + 32 * f, fy0 + 26 * f, fx0 + 122 * f, base), (mk[0] - 13 * f, mk[1] - 18 * f, mk[0] + 13 * f, mk[1] + 18 * f)]
+    if nameplate:
+        keep_clear.append((name_cx - name_w / 2 - 14, name_base - 0.75 * fs - 14, name_cx + name_w / 2 + 14, name_base + 0.24 * fs + 8))
 
     defs = (f'<linearGradient id="sky-{uid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{H}">'
             f'<stop offset="0" stop-color="{NAVY}"/><stop offset="{base / H * 0.55:.3f}" stop-color="{NAVY}"/><stop offset="{base / H:.4f}" stop-color="#0E1F3A"/>'
@@ -402,17 +409,17 @@ def substack_welcome():
             continue
         warm = max(0.0, min(1.0, (v - 150) / 9))
         col = _mix(ION, GOLD_HOT, warm * warm * (3 - 2 * warm))
-        hgt, op = (20, 1.0) if v % 10 == 0 else (13, 0.78) if v % 5 == 0 else (7.5, 0.5)
+        hgt, op = (20 * r, 1.0) if v % 10 == 0 else (13 * r, 0.78) if v % 5 == 0 else (7.5 * r, 0.5)
         fade = max(0.0, min(1.0, (x - 30) / 150))
         ticks.append(f'<path d="M {_n(x)} {_n(base)} V {_n(base - hgt)}" stroke="{col}" stroke-opacity="{_n(op * fade)}" stroke-width="1.5"/>')
     scale = (f'<path d="M 0 {_n(base)} H {_n(x_end)}" stroke="url(#sp-{uid})" stroke-width="7" opacity="0.5" filter="url(#blur-{uid})" fill="none"/>'
              f'<path d="M 0 {_n(base)} H {_n(x_end)}" stroke="url(#sp-{uid})" stroke-width="1.7" fill="none"/>'
              + "".join(ticks)
-             + f'<path d="M {_n(x_end)} {_n(base + 0.5)} V {_n(base - 31)}" stroke="{GOLD_HOT}" stroke-width="7" opacity="0.55" filter="url(#blur-{uid})" stroke-linecap="round"/>'
-             f'<path d="M {_n(x_end)} {_n(base + 0.5)} V {_n(base - 31)}" stroke="{GOLD_HOT}" stroke-width="3" stroke-linecap="round"/>')
+             + f'<path d="M {_n(x_end)} {_n(base + 0.5)} V {_n(base - 31 * r)}" stroke="{GOLD_HOT}" stroke-width="7" opacity="0.55" filter="url(#blur-{uid})" stroke-linecap="round"/>'
+             f'<path d="M {_n(x_end)} {_n(base + 0.5)} V {_n(base - 31 * r)}" stroke="{GOLD_HOT}" stroke-width="3" stroke-linecap="round"/>')
     dots, n = [], 26
     for i in range(n):
-        x = x_end + 13 + i * 11.2
+        x = x_end + 13 * r + i * 11.2 * r
         if x > W - 30:
             break
         dots.append(f'<circle cx="{_n(x)}" cy="{_n(base)}" r="{_n(1.5 - 0.5 * i / n)}" fill="{_mix(GOLD_HOT, ION_HOT, min(1.0, i / 12))}" fill-opacity="{_n(0.95 * (1 - i / n) ** 0.8)}"/>')
@@ -432,6 +439,8 @@ def substack_welcome():
     name = (f'<h1 style="position: absolute; left: {_n((name_cx - W / 2) * S)}px; top: {_n(name_top * S)}px; width: 100%; margin: 0; text-align: center; white-space: nowrap; '
             f'font-weight: 300; font-size: {fs * S}px; line-height: 1; letter-spacing: -0.01em; color: {STAR}; text-shadow: 0 0 {14 * S}px rgba(92,225,255,0.30)">{NAMEPLATE}</h1>')
     # Each edge fades to the page's navy.
+    if not nameplate:
+        name = ""
     edge = "".join(f'<div style="position: absolute; {pos}; background: linear-gradient({d}, {NAVY}, rgba(10,22,40,0))"></div>'
                    for pos, d in ((f"left: 0; top: 0; width: 100%; height: {34 * S}px", "to bottom"), (f"left: 0; bottom: 0; width: 100%; height: {58 * S}px", "to top"),
                                   (f"left: 0; top: 0; height: 100%; width: {56 * S}px", "to right"), (f"right: 0; top: 0; height: 100%; width: {56 * S}px", "to left")))
@@ -488,6 +497,7 @@ async def main():
             os.makedirs(SUBSTACK_DIR, exist_ok=True)
             await render(page, substack_wordmark(), 2688, 512, os.path.join(SUBSTACK_DIR, "wordmark-2688x512.png"), clear=True)
             await render(page, substack_welcome(), 1600, 900, os.path.join(SUBSTACK_DIR, "welcome-1600x900.png"))
+            await render(page, substack_welcome(**SCENE), 1440, 960, os.path.join(SUBSTACK_DIR, "scene-1440x960.png"))
             await b.close()
     finally:
         server.terminate()
