@@ -186,6 +186,10 @@ def header(current, prefix):
 <nav class="site-nav" aria-label="Site">{nav}</nav>
 </div></header>'''
 
+def substack_link():
+    """Footer link to the publication's own pages on Substack, once its address is set."""
+    return f'\n<a href="{SUBSTACK}" rel="noopener">The Visionary on Substack</a>' if SUBSTACK else ""
+
 def footer(prefix):
     return f'''<footer class="site-footer">{pts("pts-foot")}<div class="wrap">
 <div>
@@ -198,7 +202,7 @@ def footer(prefix):
 </div>
 <nav aria-label="Footer">
 <a href="{prefix}scan.html">The Visionary Psychometric Scan</a>
-<a href="{prefix}visionary.html">The Visionary</a>
+<a href="{prefix}visionary.html">The Visionary</a>{substack_link()}
 <a href="{prefix}about.html">About and contact</a>
 <a href="{SUBREDDIT}" rel="noopener">r/TheVisionary on Reddit</a>
 <a href="{REDDIT_PROFILE}" rel="noopener">u/VisionarySystems on Reddit</a>
@@ -207,16 +211,31 @@ def footer(prefix):
 
 SCRIPT = r'''<script>
 (function () {
-  // Subscribe form: until the list is connected, explain instead of posting nowhere.
-  var form = document.getElementById("subscribe-form");
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      if (form.getAttribute("action").indexOf("YOUR-BUTTONDOWN-USERNAME") !== -1) {
-        e.preventDefault();
-        var n = document.getElementById("subscribe-notice");
-        if (n) { n.hidden = false; n.focus && n.focus(); }
-      }
-    });
+  // Email signup: Substack's own form takes the button's place once the block nears the screen,
+  // so nothing loads from Substack for a reader who never gets that far. Without scripts the button stays.
+  var slots = document.querySelectorAll("[data-signup]");
+  var mount = function (el) {
+    if (el.getAttribute("data-mounted")) return;
+    el.setAttribute("data-mounted", "1");
+    var f = document.createElement("iframe");
+    f.src = el.getAttribute("data-signup");
+    f.title = "Sign up for The Visionary by email";
+    f.width = "480"; f.height = "150";
+    f.setAttribute("scrolling", "no");
+    f.setAttribute("frameborder", "0");
+    el.textContent = "";
+    el.appendChild(f);
+    el.className += " is-live";
+  };
+  if (slots.length) {
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); mount(en.target); } });
+      }, { rootMargin: "300px 0px" });
+      Array.prototype.forEach.call(slots, function (el) { io.observe(el); });
+    } else {
+      Array.prototype.forEach.call(slots, mount);
+    }
   }
   // Copy buttons for the contact address.
   var buttons = document.querySelectorAll("[data-copy]");
@@ -344,12 +363,14 @@ def page(title, body, current, prefix="", description="", path="index.html", ima
     desc = html.escape(description) if description else "Visionary Systems builds the Visionary Psychometric Scan and publishes The Visionary."
     url = f"{SITE}/{path}" if path != "index.html" else f"{SITE}/"
     theme = '<script>try{if(localStorage.getItem("vs-theme")==="paper")document.documentElement.setAttribute("data-theme","paper")}catch(e){}</script>\n' if themed else ""
+    # Feed readers find the publication's feed from any page of the site.
+    feed = f'\n<link rel="alternate" type="application/rss+xml" title="The Visionary" href="{SUBSTACK}/feed">' if SUBSTACK else ""
     head = '<script>document.documentElement.classList.add("js")</script>\n' + theme + f'''<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#0A1628">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{feed}
 <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{prefix}assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
@@ -397,12 +418,19 @@ def page_head(eyebrow, h1, lede="", aside=""):
     l = f'\n<p class="lede">{lede}</p>' if lede else ""
     return f'<div class="wrap page-head">\n<div><p class="eyebrow">{eyebrow}</p>\n<h1>{h1}</h1>{l}</div>\n{aside}\n</div>\n{pts("pts-rule")}'
 
+def signup(label="Get it by email"):
+    """Substack's signup form, in place. The page script swaps the button for the form as the block nears the screen
+    (the address in data-signup is Substack's embed, with a clear ground and light text for the navy panel).
+    Without scripts the button stays and leads to the publication's subscribe page."""
+    return (f'<div class="signup" data-signup="{SUBSTACK}/embed?transparent=1&amp;light=1">'
+            f'<a class="button button-primary" href="{SUBSTACK}/subscribe" rel="noopener">{label}</a></div>')
+
 def subscribe_block():
     if SUBSTACK:
         return f'''<div class="subscribe">
 <p>The Visionary is coming in 2027. Leave your email and each piece comes to you as it is published, beginning with the rest of The Calibration Series.</p>
-<div class="actions"><a class="button button-primary" href="{SUBSTACK}/subscribe" rel="noopener">Get it by email</a></div>
-<p class="note">The list is free and runs on Substack, and every email carries a link to leave it. Every piece is also posted to <a href="{SUBREDDIT}" rel="noopener">r/TheVisionary</a>.</p>
+{signup()}
+<p class="note">The list is free and runs on Substack, and every email carries a link to leave it. If the form does not load, you can <a href="{SUBSTACK}/subscribe" rel="noopener">sign up on Substack</a> instead. Every piece is also posted to <a href="{SUBREDDIT}" rel="noopener">r/TheVisionary</a>.</p>
 </div>'''
     return f'''<div class="subscribe">
 <p>The Visionary is coming in 2027. The simplest way to hear about the first issue is to join <a href="{SUBREDDIT}" rel="noopener">r/TheVisionary</a>, where every piece is posted, or to follow <a href="{REDDIT_PROFILE}" rel="noopener">u/VisionarySystems</a> on Reddit. If you would rather get one email when it goes out, send a note to the address below and you will be added by hand.</p>
@@ -415,7 +443,10 @@ def next_by_email():
     if not SUBSTACK:
         return ""
     return f'''
-<p class="by-email"><a class="button button-primary" href="{SUBSTACK}/subscribe" rel="noopener">Get the next piece by email</a><span class="note">It is free, and every email carries a link to leave the list.</span></p>'''
+<div class="by-email">
+<p class="note">The next piece can come to you by email. The list is free, and every email carries a link to leave it. If the form does not load, you can <a href="{SUBSTACK}/subscribe" rel="noopener">sign up on Substack</a> instead.</p>
+{signup("Get the next piece by email")}
+</div>'''
 
 def essay_list(prefix):
     items = ""
@@ -500,7 +531,7 @@ def index_page(prefix=""):
 <p class="lede">Visionary Systems is a small psychometrics observatory in Greenville, South Carolina. It builds the Visionary Psychometric Scan, an untimed reasoning instrument now in beta calibration, and it publishes The Visionary, a publication written from inside that calibration.</p>
 <div class="actions">
 <a class="button button-primary" href="{prefix}scan.html">How the Scan works</a>
-<a class="button button-ghost" href="{prefix}visionary.html#subscribe">Get the first issue</a>
+<a class="button button-ghost" href="#subscribe">Get the first issue</a>
 </div>
 </div>
 </div>
@@ -523,7 +554,7 @@ def index_page(prefix=""):
 <p>The Visionary writes about psychometrics, norming, and the questions an instrument raises while it is being built. It is coming in 2027. Until then, The Calibration Series runs here as its precursor: a series of pieces about building and calibrating the Scan, posted first on r/cognitiveTesting, where the arguments get tested in the comments, and archived here with their original dates.</p>
 </div>
 {essay_list(prefix)}
-<p><a href="{prefix}visionary.html">About the publication, The Scrolls, and how to subscribe.</a></p>''')}
+<p><a href="{prefix}visionary.html">About the publication, The Scrolls, and how to subscribe.</a></p>''', ' id="series"')}
 </section>
 
 <section class="band">
@@ -536,6 +567,10 @@ def index_page(prefix=""):
 <p>Where people stop, how long items take, and what the data says the design got wrong are published as the calibration goes, rather than after it. Nobody publishes their norming in real time; this project does, because the error bars are the product.</p>
 <p><a href="{prefix}essays/calibration-remarks.html">Read the September calibration note.</a></p>
 </div>''')}
+</section>
+
+<section class="band band-raised">
+{section(rail("The Visionary by email", "Free"), subscribe_block(), ' id="subscribe"')}
 </section>'''
     return page("Visionary Systems", body, "home", prefix,
                 "Visionary Systems builds the Visionary Psychometric Scan, an untimed reasoning instrument in beta calibration, and publishes The Visionary.", "index.html")

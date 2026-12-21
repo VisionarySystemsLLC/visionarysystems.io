@@ -9,6 +9,7 @@
 <meta name="description" content="Vocabulary is among the most g-loaded subtests in any battery and the most sensitive to education, culture, and age. Both halves are true, and the tension points at what a vocabulary measure should actually count.">
 <meta name="theme-color" content="#0A1628">
 <link rel="canonical" href="https://visionarysystems.io/essays/vocabulary-and-g.html">
+<link rel="alternate" type="application/rss+xml" title="The Visionary" href="https://visionarysystems.substack.com/feed">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -66,7 +67,10 @@
 <div class="rail"></div>
 <div class="content"><div class="prose">
 <p>Part of <a href="../visionary.html">The Visionary</a>. The instrument discussed here is the <a href="../scan.html">Visionary Psychometric Scan</a>, in beta calibration.</p>
-<p class="by-email"><a class="button button-primary" href="https://visionarysystems.substack.com/subscribe" rel="noopener">Get the next piece by email</a><span class="note">It is free, and every email carries a link to leave the list.</span></p>
+<div class="by-email">
+<p class="note">The next piece can come to you by email. The list is free, and every email carries a link to leave it. If the form does not load, you can <a href="https://visionarysystems.substack.com/subscribe" rel="noopener">sign up on Substack</a> instead.</p>
+<div class="signup" data-signup="https://visionarysystems.substack.com/embed?transparent=1&amp;light=1"><a class="button button-primary" href="https://visionarysystems.substack.com/subscribe" rel="noopener">Get the next piece by email</a></div>
+</div>
 </div></div>
 </div>
 </footer>
@@ -91,6 +95,7 @@
 <nav aria-label="Footer">
 <a href="../scan.html">The Visionary Psychometric Scan</a>
 <a href="../visionary.html">The Visionary</a>
+<a href="https://visionarysystems.substack.com" rel="noopener">The Visionary on Substack</a>
 <a href="../about.html">About and contact</a>
 <a href="https://www.reddit.com/r/TheVisionary/" rel="noopener">r/TheVisionary on Reddit</a>
 <a href="https://www.reddit.com/user/VisionarySystems/" rel="noopener">u/VisionarySystems on Reddit</a>
@@ -98,16 +103,31 @@
 </div></footer>
 <script>
 (function () {
-  // Subscribe form: until the list is connected, explain instead of posting nowhere.
-  var form = document.getElementById("subscribe-form");
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      if (form.getAttribute("action").indexOf("YOUR-BUTTONDOWN-USERNAME") !== -1) {
-        e.preventDefault();
-        var n = document.getElementById("subscribe-notice");
-        if (n) { n.hidden = false; n.focus && n.focus(); }
-      }
-    });
+  // Email signup: Substack's own form takes the button's place once the block nears the screen,
+  // so nothing loads from Substack for a reader who never gets that far. Without scripts the button stays.
+  var slots = document.querySelectorAll("[data-signup]");
+  var mount = function (el) {
+    if (el.getAttribute("data-mounted")) return;
+    el.setAttribute("data-mounted", "1");
+    var f = document.createElement("iframe");
+    f.src = el.getAttribute("data-signup");
+    f.title = "Sign up for The Visionary by email";
+    f.width = "480"; f.height = "150";
+    f.setAttribute("scrolling", "no");
+    f.setAttribute("frameborder", "0");
+    el.textContent = "";
+    el.appendChild(f);
+    el.className += " is-live";
+  };
+  if (slots.length) {
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); mount(en.target); } });
+      }, { rootMargin: "300px 0px" });
+      Array.prototype.forEach.call(slots, function (el) { io.observe(el); });
+    } else {
+      Array.prototype.forEach.call(slots, mount);
+    }
   }
   // Copy buttons for the contact address.
   var buttons = document.querySelectorAll("[data-copy]");

@@ -8,6 +8,7 @@
 <meta name="description" content="Nothing at this address.">
 <meta name="theme-color" content="#0A1628">
 <link rel="canonical" href="https://visionarysystems.io/404.html">
+<link rel="alternate" type="application/rss+xml" title="The Visionary" href="https://visionarysystems.substack.com/feed">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -71,6 +72,7 @@
 <nav aria-label="Footer">
 <a href="/scan.html">The Visionary Psychometric Scan</a>
 <a href="/visionary.html">The Visionary</a>
+<a href="https://visionarysystems.substack.com" rel="noopener">The Visionary on Substack</a>
 <a href="/about.html">About and contact</a>
 <a href="https://www.reddit.com/r/TheVisionary/" rel="noopener">r/TheVisionary on Reddit</a>
 <a href="https://www.reddit.com/user/VisionarySystems/" rel="noopener">u/VisionarySystems on Reddit</a>
@@ -78,16 +80,31 @@
 </div></footer>
 <script>
 (function () {
-  // Subscribe form: until the list is connected, explain instead of posting nowhere.
-  var form = document.getElementById("subscribe-form");
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      if (form.getAttribute("action").indexOf("YOUR-BUTTONDOWN-USERNAME") !== -1) {
-        e.preventDefault();
-        var n = document.getElementById("subscribe-notice");
-        if (n) { n.hidden = false; n.focus && n.focus(); }
-      }
-    });
+  // Email signup: Substack's own form takes the button's place once the block nears the screen,
+  // so nothing loads from Substack for a reader who never gets that far. Without scripts the button stays.
+  var slots = document.querySelectorAll("[data-signup]");
+  var mount = function (el) {
+    if (el.getAttribute("data-mounted")) return;
+    el.setAttribute("data-mounted", "1");
+    var f = document.createElement("iframe");
+    f.src = el.getAttribute("data-signup");
+    f.title = "Sign up for The Visionary by email";
+    f.width = "480"; f.height = "150";
+    f.setAttribute("scrolling", "no");
+    f.setAttribute("frameborder", "0");
+    el.textContent = "";
+    el.appendChild(f);
+    el.className += " is-live";
+  };
+  if (slots.length) {
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); mount(en.target); } });
+      }, { rootMargin: "300px 0px" });
+      Array.prototype.forEach.call(slots, function (el) { io.observe(el); });
+    } else {
+      Array.prototype.forEach.call(slots, mount);
+    }
   }
   // Copy buttons for the contact address.
   var buttons = document.querySelectorAll("[data-copy]");
