@@ -350,14 +350,16 @@ h1 {{ position: absolute; left: 0; top: {top}px; width: 100%; margin: 0; text-al
 
 
 SCENE = dict(nameplate=False, W=720, H=480, base=372.0, x_end=392.0, f=2.2)   # the scene alone, 3:2
+SCALE = dict(nameplate=False, figure=False, W=720, H=480, base=262.0, x_end=452.0, f=2.5)   # the scale alone, 3:2
 
 
-def substack_welcome(nameplate=True, W=800, H=450, base=360.0, x_end=486.0, f=1.9):
+def substack_welcome(nameplate=True, W=800, H=450, base=360.0, x_end=486.0, f=1.9, figure=True):
     """The plate on the publication's welcome page: the nameplate over the banner's scene, "Past the Scale". Every edge
     fades to the page's navy, so the plate has no frame when the welcome page's ground is set to the same navy.
 
     Without the nameplate it is the scene alone, which serves as a post's thumbnail on the publication's home page,
-    where the header already carries the name."""
+    where the header already carries the name. Without the figure as well it is the scale alone, up close: the picture
+    beside The Calibration Series on that page. Its subject sits in the middle band, so a wide crop keeps it."""
     S, uid = 2, "sw"
     r = f / 1.9                          # f is the scene's size against the subreddit banner; r scales the plate's own details
     step = 12.6 * r
@@ -369,6 +371,8 @@ def substack_welcome(nameplate=True, W=800, H=450, base=360.0, x_end=486.0, f=1.
     fs, name_cx, name_base = 88, W / 2, 142.0
     name_top, name_w = name_base - 0.80 * fs, 6.08 * fs
     keep_clear = [(fx0 + 32 * f, fy0 + 26 * f, fx0 + 122 * f, base), (mk[0] - 13 * f, mk[1] - 18 * f, mk[0] + 13 * f, mk[1] + 18 * f)]
+    if not figure:
+        keep_clear = []
     if nameplate:
         keep_clear.append((name_cx - name_w / 2 - 14, name_base - 0.75 * fs - 14, name_cx + name_w / 2 + 14, name_base + 0.24 * fs + 8))
 
@@ -424,7 +428,7 @@ def substack_welcome(nameplate=True, W=800, H=450, base=360.0, x_end=486.0, f=1.
             break
         dots.append(f'<circle cx="{_n(x)}" cy="{_n(base)}" r="{_n(1.5 - 0.5 * i / n)}" fill="{_mix(GOLD_HOT, ION_HOT, min(1.0, i / 12))}" fill-opacity="{_n(0.95 * (1 - i / n) ** 0.8)}"/>')
 
-    figure = (f'<g transform="translate({_n(fx0)} {_n(fy0)}) scale({_n(k)})">'
+    person = (f'<g transform="translate({_n(fx0)} {_n(fy0)}) scale({_n(k)})">'
               f'<path d="M 92 212 L 92 158 Q 92 122 126 122 Q 160 122 160 158 L 160 212 Z" fill="#0B1528" stroke="{STAR}" stroke-width="5" stroke-linejoin="round"/>'
               f'<circle cx="126" cy="96" r="25" fill="#0B1528" stroke="{STAR}" stroke-width="5"/>'
               f'<path d="M 231 118 L 214 212 M 231 118 L 258 212" stroke="{GOLD}" stroke-width="6" stroke-linecap="round" fill="none"/>'
@@ -435,7 +439,7 @@ def substack_welcome(nameplate=True, W=800, H=450, base=360.0, x_end=486.0, f=1.
 
     svg = (f'<svg aria-hidden="true" viewBox="0 0 {W} {H}" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block">'
            f"<defs>{defs}</defs>" + light + sky + scale + "".join(dots)
-           + f'<circle cx="{_n(mk[0])}" cy="{_n(mk[1])}" r="{_n(halo_r)}" fill="url(#halo-{uid})"/>' + figure + mark + "</svg>")
+           + (f'<circle cx="{_n(mk[0])}" cy="{_n(mk[1])}" r="{_n(halo_r)}" fill="url(#halo-{uid})"/>' + person + mark if figure else "") + "</svg>")
     name = (f'<h1 style="position: absolute; left: {_n((name_cx - W / 2) * S)}px; top: {_n(name_top * S)}px; width: 100%; margin: 0; text-align: center; white-space: nowrap; '
             f'font-weight: 300; font-size: {fs * S}px; line-height: 1; letter-spacing: -0.01em; color: {STAR}; text-shadow: 0 0 {14 * S}px rgba(92,225,255,0.30)">{NAMEPLATE}</h1>')
     # Each edge fades to the page's navy.
@@ -498,6 +502,7 @@ async def main():
             await render(page, substack_wordmark(), 2688, 512, os.path.join(SUBSTACK_DIR, "wordmark-2688x512.png"), clear=True)
             await render(page, substack_welcome(), 1600, 900, os.path.join(SUBSTACK_DIR, "welcome-1600x900.png"))
             await render(page, substack_welcome(**SCENE), 1440, 960, os.path.join(SUBSTACK_DIR, "scene-1440x960.png"))
+            await render(page, substack_welcome(**SCALE), 1440, 960, os.path.join(SUBSTACK_DIR, "scale-1440x960.png"))
             await b.close()
     finally:
         server.terminate()
