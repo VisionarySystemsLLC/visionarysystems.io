@@ -350,7 +350,7 @@ h1 {{ position: absolute; left: 0; top: {top}px; width: 100%; margin: 0; text-al
 
 
 SCENE = dict(nameplate=False, W=720, H=480, base=372.0, x_end=392.0, f=2.2)   # the scene alone, 3:2
-SCALE = dict(nameplate=False, figure=False, W=720, H=480, base=262.0, x_end=452.0, f=2.5)   # the scale alone, 3:2
+SCALE = dict(nameplate=False, figure=False, W=800, H=400, base=276.0, x_end=506.0, f=2.4)   # the scale alone, 2:1
 
 
 def substack_welcome(nameplate=True, W=800, H=450, base=360.0, x_end=486.0, f=1.9, figure=True):
@@ -359,7 +359,7 @@ def substack_welcome(nameplate=True, W=800, H=450, base=360.0, x_end=486.0, f=1.
 
     Without the nameplate it is the scene alone, which serves as a post's thumbnail on the publication's home page,
     where the header already carries the name. Without the figure as well it is the scale alone, up close: the picture
-    beside The Calibration Series on that page. Its subject sits in the middle band, so a wide crop keeps it."""
+    beside The Calibration Series on that page, which shows it whole."""
     S, uid = 2, "sw"
     r = f / 1.9                          # f is the scene's size against the subreddit banner; r scales the plate's own details
     step = 12.6 * r
@@ -502,7 +502,7 @@ async def main():
             await render(page, substack_wordmark(), 2688, 512, os.path.join(SUBSTACK_DIR, "wordmark-2688x512.png"), clear=True)
             await render(page, substack_welcome(), 1600, 900, os.path.join(SUBSTACK_DIR, "welcome-1600x900.png"))
             await render(page, substack_welcome(**SCENE), 1440, 960, os.path.join(SUBSTACK_DIR, "scene-1440x960.png"))
-            await render(page, substack_welcome(**SCALE), 1440, 960, os.path.join(SUBSTACK_DIR, "scale-1440x960.png"))
+            await render(page, substack_welcome(**SCALE), 1600, 800, os.path.join(SUBSTACK_DIR, "scale-1600x800.png"))
             await b.close()
     finally:
         server.terminate()
