@@ -464,8 +464,15 @@ def essay_list(prefix):
 # ---------- Essays ----------
 # One file per essay in content/essays/, named NN-slug.md. Header lines (title, date, link, summary),
 # then a line of three dashes, then paragraphs separated by blank lines. Inline HTML is allowed.
+# A block whose every line starts with "- " is a bulleted list, one item per line.
 
 CONTENT = os.path.join(ROOT, "content", "essays")
+
+def parse_block(p):
+    lines = [l.strip() for l in p.strip().splitlines()]
+    if all(l.startswith("- ") for l in lines):
+        return {"list": [" ".join(l[2:].split()) for l in lines]}
+    return " ".join(p.split())
 
 def load_essays():
     essays = []
@@ -479,7 +486,11 @@ def load_essays():
             if ":" in line:
                 k, v = line.split(":", 1)
                 meta[k.strip()] = v.strip()
-        paras = [" ".join(p.split()) for p in re.split(r"\n\s*\n", body.strip()) if p.strip()]
+        paras = [parse_block(p) for p in re.split(r"\n\s*\n", body.strip()) if p.strip()]
+        # The link is the Reddit post, which exists only once the piece is out. A file without one is a draft:
+        # the build stops unless DRAFT=1 is set, so that a draft cannot reach the live site by accident.
+        if not meta["link"].startswith("https://") and not os.environ.get("DRAFT"):
+            raise SystemExit(f"{name}: link is not a URL yet (set DRAFT=1 to build a preview)")
         slug = re.sub(r"^\d+-", "", name[:-3])
         # A one-letter word such as the g in "measures of g" stays on the line of the word before it.
         title = re.sub(r" (g) ", "\u00a0\\1 ", meta["title"])
@@ -716,6 +727,8 @@ CORRECTION = re.compile(r"(Correction, [A-Z][a-z]+ \d{1,2}, \d{4}): (.+)", re.S)
 def para_html(p):
     # A paragraph that opens "Correction, <date>:" is a dated correction: it sits under the paragraph it amends,
     # set off from the essay, and the essay's own words above it stay as they were published.
+    if isinstance(p, dict):
+        return "<ul>\n" + "\n".join(f"<li>{i}</li>" for i in p["list"]) + "\n</ul>"
     m = CORRECTION.fullmatch(p)
     if m:
         return f'<p class="correction"><span class="when">{m.group(1)}.</span> {m.group(2)}</p>'
